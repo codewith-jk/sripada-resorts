@@ -1,65 +1,115 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import AnnouncementBar from "./AnnouncementBar";
 
 const navLinks = [
-  { name: "Home", href: "#home" },
-  { name: "About Us", href: "#about" },
-  { name: "Day Outing", href: "#day-outing" },
-  { name: "Events", href: "#events" },
-  { name: "Packages", href: "#packages" },
-  { name: "Stay", href: "#stay" },
-  { name: "Gallery", href: "#gallery" },
-  { name: "Contact Us", href: "#contact" },
+  { name: "Home", path: "/" },
+  { name: "About Us", path: "/about" },
+  { name: "Day Outing", path: "/day-outing" },
+  { name: "Events", path: "/events" },
+  { name: "Packages", path: "/packages" },
+  { name: "Stay", path: "/Stay" },
+  { name: "Gallery", path: "/gallery" },
+  { name: "Contact Us", path: "/contact" },
 ];
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    let rafId = null;
+
+    const handleScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        setScrolled(window.scrollY > 28);
+        rafId = null;
+      });
+    };
+
+    setScrolled(window.scrollY > 28);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [pathname]);
+
+  const isGlass = scrolled || menuOpen;
 
   return (
-    <header className="relative z-50 w-full bg-[#f8f6ef]">
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 w-full transition-all duration-500 ease-out ${
+        isGlass
+          ? "bg-[#f8f6ef]/88 backdrop-blur-md shadow-sm"
+          : "bg-gradient-to-b from-black/45 via-black/15 to-transparent"
+      }`}
+    >
       <AnnouncementBar />
 
-      <nav className="relative border-b border-[#173e32]/10 bg-[#f8f6ef]">
+      <nav
+        className={`relative border-b transition-colors duration-500 ease-out ${
+          isGlass ? "border-[#173e32]/10" : "border-transparent"
+        }`}
+      >
         <div className="flex min-h-[72px] items-center justify-between gap-6 px-[4.5%] max-[1200px]:px-[3%] max-[900px]:min-h-[70px] max-[900px]:px-[5%] max-[480px]:min-h-[64px] max-[480px]:px-[4%]">
-
           {/* Logo */}
-          <a href="#home" className="shrink-0">
+          <Link to="/" className="shrink-0">
             <img
               src="/logo/sripada-logo.png"
               alt="Sripada Resorts"
-              className="block h-auto w-[125px] object-contain max-[1200px]:w-[115px] max-[480px]:w-[105px]"
+              className={`block h-auto w-[125px] object-contain transition-all duration-500 ease-out max-[1200px]:w-[115px] max-[480px]:w-[105px] ${
+                isGlass ? "" : "brightness-0 invert"
+              }`}
             />
-          </a>
+          </Link>
 
           {/* Desktop Navigation */}
           <div className="flex flex-1 items-center justify-center gap-6 max-[1200px]:gap-[18px] max-[1050px]:gap-3 max-[900px]:hidden">
-            {navLinks.map((link, index) => (
-              <a
+            {navLinks.map((link) => (
+              <NavLink
                 key={link.name}
-                href={link.href}
-                className={`group relative flex h-[72px] items-center whitespace-nowrap text-[12px] transition-colors duration-300 ${
-                  index === 0
-                    ? "text-[#173e32]"
-                    : "text-[#4c504b] hover:text-[#173e32]"
-                }`}
+                to={link.path}
+                end={link.path === "/"}
+                className={({ isActive }) =>
+                  `group relative flex h-[72px] items-center whitespace-nowrap text-[12px] transition-colors duration-300 ${
+                    isGlass
+                      ? isActive
+                        ? "font-medium text-[#173e32]"
+                        : "text-[#4c504b] hover:text-[#173e32]"
+                      : isActive
+                        ? "font-medium text-white"
+                        : "text-white/85 hover:text-white"
+                  }`
+                }
               >
-                {link.name}
-
-                <span
-                  className={`absolute bottom-[19px] left-0 h-[1.5px] bg-[#b98b70] transition-all duration-300 ${
-                    index === 0
-                      ? "w-full"
-                      : "w-0 group-hover:w-full"
-                  }`}
-                />
-              </a>
+                {({ isActive }) => (
+                  <>
+                    {link.name}
+                    <span
+                      className={`absolute bottom-[19px] left-0 h-[1.5px] bg-[#b98b70] transition-all duration-300 ease-out ${
+                        isActive ? "w-full" : "w-0 group-hover:w-full"
+                      }`}
+                    />
+                  </>
+                )}
+              </NavLink>
             ))}
           </div>
 
-          {/* Phone Button */}
+          {/* WhatsApp / Phone Button */}
           <a
-            href="tel:+919876543210"
-            className="flex h-10 shrink-0 items-center justify-center gap-2 rounded-full border border-[#173e32] px-4 text-[11px] font-semibold text-[#173e32] transition hover:bg-[#173e32] hover:text-[#f8f6ef] max-[480px]:h-[35px] max-[480px]:gap-1.5 max-[480px]:px-2.5 max-[480px]:text-[10px]"
+            href="https://wa.me/917799910091"
+            target="_blank"
+            rel="noreferrer"
+            className={`flex h-10 shrink-0 items-center justify-center gap-2 rounded-full border px-4 text-[11px] font-semibold transition-all duration-500 ease-out max-[480px]:h-[35px] max-[480px]:gap-1.5 max-[480px]:px-2.5 max-[480px]:text-[10px] ${
+              isGlass
+                ? "border-[#173e32] text-[#173e32] hover:bg-[#173e32] hover:text-[#f8f6ef]"
+                : "border-white/75 bg-white/10 text-white backdrop-blur-xs hover:bg-white hover:text-[#173e32]"
+            }`}
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -74,8 +124,7 @@ const Navbar = () => {
             >
               <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.84.58 2.8.7A2 2 0 0 1 22 16.92z" />
             </svg>
-
-            <span>+91 XXXXXX XXXXX</span>
+            <span>+91 77999 10091</span>
           </a>
 
           {/* Mobile Menu Button */}
@@ -84,40 +133,55 @@ const Navbar = () => {
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle navigation"
             aria-expanded={menuOpen}
-            className="hidden h-9 w-9 shrink-0 flex-col items-center justify-center gap-1.5 rounded-full border border-[#173e32]/30 max-[900px]:flex"
+            className={`hidden h-9 w-9 shrink-0 flex-col items-center justify-center gap-1.5 rounded-full border transition-colors duration-500 ease-out max-[900px]:flex ${
+              isGlass ? "border-[#173e32]/30" : "border-white/50"
+            }`}
           >
-            <span className="h-[1.5px] w-[17px] bg-[#173e32]" />
-            <span className="h-[1.5px] w-[17px] bg-[#173e32]" />
-            <span className="h-[1.5px] w-[17px] bg-[#173e32]" />
+            <span
+              className={`h-[1.5px] w-[17px] transition-colors duration-500 ${
+                isGlass ? "bg-[#173e32]" : "bg-white"
+              }`}
+            />
+            <span
+              className={`h-[1.5px] w-[17px] transition-colors duration-500 ${
+                isGlass ? "bg-[#173e32]" : "bg-white"
+              }`}
+            />
+            <span
+              className={`h-[1.5px] w-[17px] transition-colors duration-500 ${
+                isGlass ? "bg-[#173e32]" : "bg-white"
+              }`}
+            />
           </button>
         </div>
 
         {/* Mobile Navigation */}
         <div
-          className={`absolute left-0 top-full flex w-full flex-col overflow-hidden bg-[#f8f6ef] px-[5%] shadow-lg transition-all duration-300 min-[901px]:hidden ${
+          className={`absolute left-0 top-full flex w-full flex-col overflow-hidden bg-[#f8f6ef]/95 backdrop-blur-md px-[5%] shadow-lg transition-all duration-300 min-[901px]:hidden ${
             menuOpen
               ? "max-h-[500px] border-t border-[#173e32]/10 py-4"
               : "max-h-0 py-0"
           }`}
         >
           {navLinks.map((link) => (
-            <a
+            <NavLink
               key={link.name}
-              href={link.href}
+              to={link.path}
+              end={link.path === "/"}
               onClick={() => setMenuOpen(false)}
               className="border-b border-[#173e32]/10 py-3 text-[13px] text-[#4c504b] hover:text-[#173e32]"
             >
               {link.name}
-            </a>
+            </NavLink>
           ))}
 
-          <a
-            href="#booking"
+          <Link
+            to="/contact"
             onClick={() => setMenuOpen(false)}
             className="mt-4 flex justify-center rounded-sm bg-[#173e32] py-3 text-[12px] font-medium text-white"
           >
             Book Now
-          </a>
+          </Link>
         </div>
       </nav>
     </header>
