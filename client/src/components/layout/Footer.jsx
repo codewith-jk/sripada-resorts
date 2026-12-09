@@ -107,10 +107,10 @@ export default function Footer() {
               </li>
               <li>
                 <a
-                  href="mailto:hello@your-domain.com"
+                  href="mailto:hello@sripadaresorts.in"
                   className="hover:text-white transition-colors"
                 >
-                  Email: hello@your-domain.com
+                  Email: hello@sripadaresorts.in
                 </a>
               </li>
               <li className="leading-relaxed pt-1 text-white/75 max-w-[250px]">
