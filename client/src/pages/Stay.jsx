@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Bath,
@@ -81,40 +81,39 @@ const ROOM_ESSENTIAL_ICONS = [
 
 const STAY_FAQS = [
   {
-    question: 'What accommodation categories are available?',
-    answer: 'Answer to be confirmed by the SRIPADA operations team before launch.',
+    question: 'What are the check-in and check-out timings?',
+    answer:
+      'Every overnight stay follows a 23-hour cycle with check-in at 11:00 AM and check-out at 10:00 AM the following day. Guests arriving later in the afternoon or evening still follow the 10:00 AM check-out schedule. Early check-in or late check-out is subject to availability and additional charges.',
   },
   {
-    question: 'What is the approximate size of each room category?',
-    answer: 'Answer to be confirmed by the SRIPADA operations team before launch.',
+    question: 'What is included with a room stay?',
+    answer:
+      'Every room booking includes complimentary breakfast along with access to the swimming pool, rain dance, kids zone, and indoor & outdoor games. Lunch, evening snacks, and dinner are available separately at our restaurant.',
+  },
+  {
+    question: 'Are bonfire, amphitheater and private lounge access available?',
+    answer:
+      'Yes. Evening bonfire setups, amphitheater access for group gatherings, and our designated adult lounge/beverage area are available as chargeable add-ons upon request.',
+  },
+  {
+    question: 'What accommodation categories are available?',
+    answer:
+      'We offer Standard (≈ 200 sq. ft.), Premium (≈ 450 sq. ft. with balcony & kettle), and Luxury (≈ 475 sq. ft. with balcony & mini-fridge) rooms.',
   },
   {
     question: 'Are AC and Non-AC options available?',
-    answer: 'Answer to be confirmed by the SRIPADA operations team before launch.',
+    answer:
+      'Standard and Premium rooms offer both AC and Non-AC options, while Luxury rooms come equipped with air conditioning.',
   },
   {
-    question: 'Does the accommodation include Wi-Fi?',
-    answer: 'Answer to be confirmed by the SRIPADA operations team before launch.',
-  },
-  {
-    question: 'Are children allowed?',
-    answer: 'Answer to be confirmed by the SRIPADA operations team before launch.',
-  },
-  {
-    question: 'How can I enquire about availability?',
-    answer: 'Answer to be confirmed by the SRIPADA operations team before launch.',
-  },
-  {
-    question: 'What are the check-in and check-out timings?',
-    answer: 'Answer to be confirmed by the SRIPADA operations team before launch.',
-  },
-  {
-    question: 'Can I request additional bedding?',
-    answer: 'Answer to be confirmed by the SRIPADA operations team before launch.',
+    question: 'Can I request an extra bed?',
+    answer:
+      'Yes, extra beds can be added during booking at an additional nightly charge, subject to individual room capacity.',
   },
 ];
 
 export default function Stay() {
+  const navigate = useNavigate();
   const [stayForm, setStayForm] = useState({
     checkIn: '',
     checkOut: '',
@@ -138,7 +137,17 @@ export default function Stay() {
 
   const handleStayEnquirySubmit = (e) => {
     e.preventDefault();
-    setStaySubmitted(true);
+    navigate('/booking', {
+      state: {
+        roomId: (stayForm.category || 'premium').toLowerCase(),
+        checkIn: stayForm.checkIn,
+        checkOut: stayForm.checkOut,
+        adults: stayForm.adults,
+        children: stayForm.children,
+        fullName: stayForm.name,
+        mobile: stayForm.phone,
+      },
+    });
   };
 
   const toggleFaq = (index) => {
@@ -285,14 +294,24 @@ export default function Stay() {
                       {amenitiesLine}
                     </p>
 
-                    <button
-                      type="button"
-                      onClick={() => handleSelectRoomForEnquiry(id)}
-                      className="inline-flex items-center gap-2 rounded-sm bg-[#173e32] px-5 py-3 text-xs font-medium text-white hover:bg-[#123127] transition-colors group cursor-pointer"
-                    >
-                      <span>{ctaLabel}</span>
-                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-                    </button>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <Link
+                        to="/booking"
+                        state={{ roomId: id.toLowerCase() }}
+                        className="inline-flex items-center gap-2 rounded-sm bg-[#173e32] px-5 py-3 text-xs font-medium text-white hover:bg-[#123127] transition-colors group"
+                      >
+                        <span>Book {id} Stay</span>
+                        <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                      </Link>
+
+                      <button
+                        type="button"
+                        onClick={() => handleSelectRoomForEnquiry(id)}
+                        className="inline-flex items-center gap-2 rounded-sm border border-[#173e32]/25 bg-white px-5 py-3 text-xs font-medium text-[#173e32] hover:bg-[#faf9f5] transition-colors cursor-pointer"
+                      >
+                        <span>{ctaLabel}</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               )
@@ -307,26 +326,29 @@ export default function Stay() {
           <p className="text-[10px] uppercase tracking-[0.24em] text-[#b98b70] font-medium mb-2">
             ROOM ESSENTIALS
           </p>
-          <h2 className="font-serif text-3xl sm:text-4xl md:text-[44px] font-normal text-[#173e32] mb-12">
+          <h2 className="font-serif text-3xl sm:text-4xl md:text-[44px] font-normal text-[#173e32] mb-10">
             Thoughtful room essentials
           </h2>
 
-          <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-7 mb-10">
-            {ROOM_ESSENTIAL_ICONS.map(({ label, Icon }) => (
-              <div
-                key={label}
-                title={label}
-                aria-label={label}
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#faf9f5] flex items-center justify-center text-[#173e32] shadow-2xs transition-transform duration-300 hover:-translate-y-1"
-              >
-                <Icon className="w-6 h-6 stroke-[1.5]" />
-              </div>
-            ))}
+          {/* macOS Dock-Inspired Tray */}
+          <div className="rounded-2xl bg-[#f8f6ef]/85 backdrop-blur-md border border-[#173e32]/10 shadow-sm px-5 py-7 sm:px-8">
+            <div className="flex flex-wrap items-start justify-center gap-6 sm:gap-8">
+              {ROOM_ESSENTIAL_ICONS.map(({ label, Icon }) => (
+                <button
+                  key={label}
+                  type="button"
+                  className="group flex flex-col items-center gap-2.5 cursor-pointer focus:outline-none"
+                >
+                  <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-white text-[#173e32] flex items-center justify-center shadow-2xs border border-[#173e32]/12 transition-all duration-300 ease-out group-hover:-translate-y-1.5 group-hover:scale-105 group-hover:bg-[#173e32] group-hover:text-[#f8f6ef] group-hover:shadow-md">
+                    <Icon className="w-5 h-5 stroke-[1.6] transition-transform duration-300 ease-out group-hover:scale-105" />
+                  </div>
+                  <span className="text-xs font-medium text-[#173e32]/85 group-hover:text-[#173e32] transition-colors leading-tight max-w-[92px]">
+                    {label}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
-
-          <p className="text-[11px] text-[#8C7A6B]">
-            Final icon set to be checked against the room-wise amenities matrix.
-          </p>
         </div>
       </section>
 

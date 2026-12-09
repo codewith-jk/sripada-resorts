@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Check,
   ChevronLeft,
@@ -35,6 +35,10 @@ import haldiImg from '../assets/haldi.png';
 import diningImg from '../assets/dining.png';
 import boardroomImg from '../assets/boardroom.png';
 import birthdayImg from '../assets/birthday.png';
+import talpagiriImg from '../assets/talpagiri.webp';
+import vedagiriImg from '../assets/vedagiri.jpg';
+import jonnavadaImg from '../assets/jonnavada.jpg';
+import penchalakonaImg from '../assets/penchalakona.jpg';
 
 const BOOKING_TABS = [
   { id: 'stay', label: 'Stay', defaultExperience: 'Standard room' },
@@ -50,142 +54,121 @@ const EXPERIENCE_OPTIONS = {
   corporate: ['Boardroom meeting', 'Corporate gathering & MICE', 'Team outing'],
 };
 
-const ORBIT_LEFT = [
+const AT_A_GLANCE_NODES = [
   {
+    id: 'property',
     title: '≈ 2-acre property',
     subtitle: 'Open, green surroundings',
+    positionClass: 'md:top-[10%] md:left-[4%] md:text-right',
+    alignRight: true,
   },
   {
-    title: 'Three room categories',
-    subtitle: 'Standard, Premium & Luxury',
-  },
-  {
-    title: 'Open lawn & function hall',
-    subtitle: 'For haldi, sangeet, weddings & receptions',
-  },
-];
-
-const ORBIT_RIGHT = [
-  {
+    id: 'location',
     title: 'Kommarapudi, near Nellore',
     subtitle: 'Andhra Pradesh',
+    positionClass: 'md:top-[10%] md:right-[4%] md:text-left',
+    alignRight: false,
   },
   {
+    id: 'rooms',
+    title: 'Three room categories',
+    subtitle: 'Standard, Premium & Luxury',
+    positionClass: 'md:top-1/2 md:-translate-y-1/2 md:left-[0%] md:text-right',
+    alignRight: true,
+  },
+  {
+    id: 'recreation',
     title: 'Pool, rain dance & games',
     subtitle: 'Kids zone, indoor & outdoor play',
+    positionClass: 'md:top-1/2 md:-translate-y-1/2 md:right-[0%] md:text-left',
+    alignRight: false,
   },
   {
+    id: 'events',
+    title: 'Open lawn & function hall',
+    subtitle: 'For haldi, sangeet, weddings & receptions',
+    positionClass: 'md:bottom-[10%] md:left-[4%] md:text-right',
+    alignRight: true,
+  },
+  {
+    id: 'dining',
     title: 'Restaurant on site',
     subtitle: 'Event catering on enquiry',
+    positionClass: 'md:bottom-[10%] md:right-[4%] md:text-left',
+    alignRight: false,
   },
 ];
 
 const NEARBY_PLACES = [
   {
     id: 'vedagiri',
-    name: 'Vedagiri',
-    description: 'Hill temple with wide views over the surrounding countryside.',
-    distance: 'Distance to be confirmed',
+    shortLabel: 'Vedagiri',
+    name: 'Vedagiri (Narasimha Konda)',
+    category: 'Hilltop Temple · Sunrise Views',
+    bestTime: 'Early morning or late afternoon',
+    description:
+      'Ancient Sri Vedagiri Lakshmi Narasimha Swamy Temple perched atop a scenic hill—reached via stone steps with sweeping views across the surrounding greenery and Penna plains.',
+    highlights: [
+      'Panoramic hilltop views',
+      'Historic stone steps',
+      'Peaceful morning darshan',
+    ],
     mapUrl:
       'https://www.google.com/maps/search/?api=1&query=Vedagiri+Narasimha+Swamy+Temple+Nellore',
-    illustration: 'vedagiri',
+    image: vedagiriImg,
   },
   {
-    id: 'narasimha-konda',
-    name: 'Narasimha Konda',
-    description: 'Hilltop temple reached by stone steps, lovely at sunrise.',
-    distance: 'Distance to be confirmed',
+    id: 'talpagiri',
+    shortLabel: 'Talpagiri',
+    name: 'Talpagiri Ranganatha Swamy Temple',
+    category: 'Heritage Temple · Penna Riverbank',
+    bestTime: 'Morning or evening aarti',
+    description:
+      'One of Nellore’s oldest and most revered sacred landmarks along the Penna River, admired for its towering seven-tiered gopuram and centuries-old Dravidian stonework.',
+    highlights: [
+      'Iconic 7-tier gopuram',
+      'Riverside heritage',
+      'Easy city access',
+    ],
     mapUrl:
-      'https://www.google.com/maps/search/?api=1&query=Narasimha+Konda+Nellore',
-    illustration: 'narasimha',
+      'https://www.google.com/maps/search/?api=1&query=Talpagiri+Ranganatha+Swamy+Temple+Nellore',
+    image: talpagiriImg,
   },
   {
     id: 'penchalakona',
+    shortLabel: 'Penchalakona',
     name: 'Penchalakona',
+    category: 'Forested Valley · Stream & Waterfall',
+    bestTime: 'Post-monsoon & cooler mornings',
     description:
-      'Temple in the forested hills, with a stream and seasonal waterfall.',
-    distance: 'Distance to be confirmed',
+      'Nestled at the foot of the Velikonda hills, this serene forest sanctuary combines a sacred Narasimha Swamy shrine with natural mountain streams and a seasonal waterfall.',
+    highlights: [
+      'Lush forest hills',
+      'Natural stream & falls',
+      'Scenic nature drive',
+    ],
     mapUrl:
       'https://www.google.com/maps/search/?api=1&query=Penchalakona+Nellore',
-    illustration: 'penchalakona',
+    image: penchalakonaImg,
   },
   {
     id: 'jonnawada',
-    name: 'Jonnawada',
-    description: 'Riverside temple setting near Penna.',
-    distance: 'Distance to be confirmed',
+    shortLabel: 'Jonnawada',
+    name: 'Jonnawada Kamakshi Tai Temple',
+    category: 'Riverside Sanctuary · Penna',
+    bestTime: 'Morning visit',
+    description:
+      'A tranquil temple town on the banks of the Penna River, known for Sri Mallikarjuna Swamy and Kamakshi Tai Temple and its calm, unhurried village atmosphere.',
+    highlights: [
+      'Calm Penna riverbank',
+      'Sacred Kamakshi shrine',
+      'Short drive from SRIPADA',
+    ],
     mapUrl:
       'https://www.google.com/maps/search/?api=1&query=Jonnawada+Nellore',
-    illustration: 'jonnawada',
+    image: jonnavadaImg,
   },
 ];
-
-function PlaceIllustration({ variant }) {
-  if (variant === 'vedagiri') {
-    return (
-      <svg viewBox="0 0 400 260" className="w-full h-full object-cover" aria-hidden="true">
-        <rect width="400" height="260" fill="#e6b18a" />
-        <circle cx="110" cy="88" r="24" fill="#f7dec2" opacity="0.8" />
-        <path d="M98 68 Q106 62 114 68 Q122 62 130 68" stroke="#6d5242" strokeWidth="1.5" fill="none" />
-        <path d="M142 96 Q148 92 154 96 Q160 92 166 96" stroke="#6d5242" strokeWidth="1.5" fill="none" />
-        <path d="M0 190 Q90 120 185 185 T400 175 L400 260 L0 260 Z" fill="#8fa27e" />
-        <path d="M135 215 Q225 90 275 110 Q320 130 375 215 Z" fill="#6b8563" />
-        <path d="M254 112 L222 215 L268 215 L270 112 Z" fill="#8b6f5c" />
-        <line x1="262" y1="118" x2="255" y2="210" stroke="#e9d8c3" strokeWidth="1.5" strokeDasharray="4 4" />
-        <rect x="256" y="96" width="22" height="16" fill="#efe6d8" />
-        <polygon points="255,96 267,82 279,96" fill="#d9cbb8" />
-        <path d="M0 198 Q130 185 260 202 T400 195 L400 260 L0 260 Z" fill="#1b4332" />
-      </svg>
-    );
-  }
-
-  if (variant === 'narasimha') {
-    return (
-      <svg viewBox="0 0 400 260" className="w-full h-full object-cover" aria-hidden="true">
-        <rect width="400" height="260" fill="#f4d4a8" />
-        <circle cx="304" cy="78" r="26" fill="#fff2d6" opacity="0.85" />
-        <path d="M0 195 Q110 155 210 195 T400 180 L400 260 L0 260 Z" fill="#a8c1a7" />
-        <path d="M85 215 Q175 75 215 95 Q255 115 320 215 Z" fill="#6d8968" />
-        <path d="M198 102 L162 215 L212 215 L214 102 Z" fill="#8d725e" />
-        <line x1="205" y1="108" x2="196" y2="210" stroke="#f5eadc" strokeWidth="1.5" strokeDasharray="4 4" />
-        <rect x="197" y="84" width="22" height="18" fill="#f6efe4" />
-        <polygon points="196,84 208,68 220,84" fill="#dfd2be" />
-        <path d="M72 185 Q72 165 62 156 M72 175 Q82 167 88 160" stroke="#284b3c" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-        <path d="M332 185 Q332 165 322 156 M332 175 Q342 167 348 160" stroke="#284b3c" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-        <path d="M0 200 Q140 188 280 202 T400 196 L400 260 L0 260 Z" fill="#1b4332" />
-      </svg>
-    );
-  }
-
-  if (variant === 'penchalakona') {
-    return (
-      <svg viewBox="0 0 400 260" className="w-full h-full object-cover" aria-hidden="true">
-        <rect width="400" height="260" fill="#d7e3dc" />
-        <path d="M0 170 Q100 105 210 165 T400 140 L400 260 L0 260 Z" fill="#99b3a3" />
-        <path d="M0 185 Q130 135 260 180 T400 165 L400 260 L0 260 Z" fill="#6c8b78" />
-        <rect x="108" y="146" width="18" height="44" rx="2" fill="#f8faf9" />
-        <rect x="276" y="158" width="22" height="22" fill="#f3ece0" />
-        <polygon points="274,158 287,144 300,158" fill="#ddd0bc" />
-        <rect x="280" y="136" width="14" height="10" fill="#f3ece0" />
-        <path d="M0 194 Q150 182 300 198 T400 192 L400 260 L0 260 Z" fill="#1b4332" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg viewBox="0 0 400 260" className="w-full h-full object-cover" aria-hidden="true">
-      <rect width="400" height="260" fill="#ecc49d" />
-      <rect x="146" y="86" width="38" height="96" fill="#e9dcc7" />
-      <rect x="152" y="72" width="26" height="14" fill="#dfd0b8" />
-      <polygon points="150,72 165,58 180,72" fill="#c9b496" />
-      <rect x="160" y="146" width="10" height="36" fill="#6d5242" />
-      <path d="M98 182 Q98 158 86 146 M98 170 Q110 160 116 152" stroke="#284b3c" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-      <rect x="0" y="182" width="400" height="78" fill="#9fb5ba" />
-      <line x1="35" y1="208" x2="125" y2="208" stroke="#d5e5e8" strokeWidth="2" />
-      <line x1="210" y1="224" x2="320" y2="224" stroke="#d5e5e8" strokeWidth="2" />
-    </svg>
-  );
-}
 
 const EXPERIENCE_PANELS = [
   {
@@ -399,6 +382,7 @@ const HOME_FAQS = [
 ];
 
 export default function Home() {
+  const navigate = useNavigate();
   const [activeBookingTab, setActiveBookingTab] = useState('stay');
   const [selectedExperience, setSelectedExperience] = useState('Standard room');
   const [checkInDate, setCheckInDate] = useState('');
@@ -406,7 +390,9 @@ export default function Home() {
   const [guestCount, setGuestCount] = useState(2);
   const [availabilityMessage, setAvailabilityMessage] = useState('');
 
-  const nearbyTrackRef = useRef(null);
+  const [activeNearbyIndex, setActiveNearbyIndex] = useState(0);
+  const [hoveredDockIndex, setHoveredDockIndex] = useState(null);
+  const [activeOrbitId, setActiveOrbitId] = useState('property');
   const [activePanelIndex, setActivePanelIndex] = useState(0);
   const [selectedRoomId, setSelectedRoomId] = useState('standard');
   const [galleryIndex, setGalleryIndex] = useState(0);
@@ -429,6 +415,25 @@ export default function Home() {
 
   const handleCheckAvailability = (e) => {
     e.preventDefault();
+    if (activeBookingTab === 'stay') {
+      const mappedRoom = selectedExperience.toLowerCase().includes('luxury')
+        ? 'luxury'
+        : selectedExperience.toLowerCase().includes('standard')
+          ? 'standard'
+          : 'premium';
+
+      navigate('/booking', {
+        state: {
+          roomId: mappedRoom,
+          checkIn: checkInDate,
+          checkOut: checkOutDate,
+          adults: String(guestCount || 2),
+          children: '0',
+        },
+      });
+      return;
+    }
+
     setAvailabilityMessage(
       `Enquiry prepared for ${selectedExperience} (${guestCount} ${
         Number(guestCount) === 1 ? 'guest' : 'guests'
@@ -436,13 +441,7 @@ export default function Home() {
     );
   };
 
-  const handleScrollNearby = (direction) => {
-    if (!nearbyTrackRef.current) return;
-    nearbyTrackRef.current.scrollBy({
-      left: direction === 'left' ? -360 : 360,
-      behavior: 'smooth',
-    });
-  };
+  const activePlace = NEARBY_PLACES[activeNearbyIndex] || NEARBY_PLACES[0];
 
   const activeRoom =
     ROOM_CATEGORIES.find((r) => r.id === selectedRoomId) || ROOM_CATEGORIES[0];
@@ -487,42 +486,23 @@ export default function Home() {
         />
 
         {/* Center Hero Copy */}
-        <div className="relative z-10 my-auto max-w-3xl mx-auto text-center text-white py-8">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-xs border border-white/25 px-4 py-1.5 text-[11px] text-white/95 mb-6">
-            <MapPin className="w-3.5 h-3.5 text-white/90" />
-            <span>Kommarapudi, Nellore, Andhra Pradesh</span>
-          </div>
+        <div className="relative z-10 my-auto max-w-2xl mx-auto text-center text-white py-12">
+          <p className="text-[11px] uppercase tracking-[0.26em] text-white/80 mb-4">
+            Kommarapudi · Nellore
+          </p>
 
-          <h1 className="font-serif text-5xl sm:text-6xl md:text-[74px] font-normal leading-[1.03] tracking-tight mb-4">
+          <h1 className="font-serif text-5xl sm:text-6xl md:text-[72px] font-normal leading-[1.05] tracking-tight mb-7">
             Where moments
             <br />
             become memories.
           </h1>
 
-          <p className="font-serif italic text-lg sm:text-xl text-white/90 mb-4">
-            A premium event &amp; leisure destination
-          </p>
-
-          <p className="text-xs sm:text-sm text-white/85 max-w-xl mx-auto leading-relaxed font-light mb-8">
-            From family outings and comfortable stays to celebrations and leisure
-            experiences, discover a destination made for spending time together.
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-3.5">
-            <Link
-              to="/about"
-              className="inline-flex items-center justify-center rounded-sm bg-white px-6 py-3 text-xs font-medium text-[#173e32] hover:bg-[#f8f6ef] transition-colors"
-            >
-              Explore SRIPADA
-            </Link>
-
-            <a
-              href="#enquiry-section"
-              className="inline-flex items-center justify-center rounded-sm border border-white/60 bg-white/10 backdrop-blur-xs px-6 py-3 text-xs font-medium text-white hover:bg-white/20 transition-colors"
-            >
-              Book Now
-            </a>
-          </div>
+          <Link
+            to="/about"
+            className="inline-flex items-center justify-center rounded-sm bg-white px-7 py-3 text-xs font-medium text-[#173e32] hover:bg-[#f8f6ef] transition-colors"
+          >
+            Explore SRIPADA
+          </Link>
         </div>
 
         {/* Floating Availability / Enquiry Card */}
@@ -602,7 +582,7 @@ export default function Home() {
                 max={200}
                 value={guestCount}
                 onChange={(e) => setGuestCount(e.target.value)}
-                className="w-full rounded-md border border-[#173e32]/15 bg-[#faf9f5] px-3 py-2.5 text-xs text-[#173e32] focus:border-[#173e32] focus:outline-none"
+                className="w-full rounded-md border border-[#173e32]/15 bg-[#faf9f5] px-3.5 py-2.5 text-xs text-[#173e32] focus:border-[#173e32] focus:outline-none"
               />
             </div>
 
@@ -703,165 +683,306 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Section 3: At a Glance Orbit Diagram */}
+      {/* Section 3: At a Glance Orbit (Figma Layout) */}
       <section className="relative py-16 md:py-24 px-[4.5%] max-[900px]:px-[5%] overflow-hidden">
+        {/* Top Subtle Curved Dotted Trail */}
         <div
           aria-hidden="true"
-          className="pointer-events-none max-w-[1380px] mx-auto mb-6 opacity-50"
+          className="pointer-events-none max-w-[1380px] mx-auto mb-3 opacity-55"
         >
           <svg viewBox="0 0 1200 70" className="w-full h-12" fill="none">
             <path
-              d="M20 22 Q320 68 620 28 T1180 42"
+              d="M120 22 Q420 62 720 24 T1120 38"
               stroke="#b98b70"
               strokeWidth="1.2"
-              strokeDasharray="3 5"
+              strokeDasharray="2 5"
             />
           </svg>
         </div>
 
-        <div className="relative max-w-[1240px] mx-auto">
-          <div
-            aria-hidden="true"
-            className="hidden md:block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[580px] h-[580px] rounded-full border border-[#eae2d3]"
-          />
-
-          <div className="relative z-10 text-center max-w-xl mx-auto mb-12 md:mb-14">
-            <p className="text-[10px] uppercase tracking-[0.24em] text-[#b98b70] font-medium mb-2.5">
+        <div className="max-w-[1240px] mx-auto">
+          {/* Heading Above the Orbit Stage */}
+          <div className="relative z-10 text-center max-w-lg mx-auto mb-10 md:mb-12">
+            <p className="text-[10px] uppercase tracking-[0.24em] text-[#b98b70] font-medium mb-2">
               AT A GLANCE
             </p>
-            <h2 className="font-serif text-3xl sm:text-4xl md:text-[46px] font-normal leading-[1.12] text-[#173e32]">
+            <h2 className="font-serif text-3xl sm:text-4xl md:text-[44px] font-normal leading-[1.12] text-[#173e32]">
               Everything SRIPADA offers, in one place.
             </h2>
           </div>
 
-          <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-            <div className="md:col-span-4 space-y-10 md:space-y-16 text-left md:text-right order-2 md:order-1">
-              {ORBIT_LEFT.map((node) => (
-                <div
-                  key={node.title}
-                  className="flex md:justify-end items-center gap-3.5"
-                >
-                  <div>
-                    <p className="text-xs sm:text-sm font-medium text-[#173e32]">
-                      {node.title}
-                    </p>
-                    <p className="text-[11px] text-[#8C7A6B] leading-snug">
-                      {node.subtitle}
-                    </p>
-                  </div>
-                  <span className="hidden md:inline-block w-10 h-[1px] bg-[#b98b70]/50 shrink-0" />
-                  <span className="hidden md:inline-block w-2 h-2 rounded-full bg-[#173e32] shrink-0" />
-                </div>
-              ))}
+          {/* Dedicated Orbit Ring + 6 Perimeter Nodes */}
+          <div className="relative max-w-[960px] mx-auto md:h-[460px] flex flex-col items-center justify-center">
+            {/* Outer Soft Ring Centered on the Image */}
+            <div
+              aria-hidden="true"
+              className="hidden md:block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[430px] h-[430px] rounded-full border border-[#eae2d3]"
+            />
+
+            {/* Center Circular Image Inside Terracotta Ring */}
+            <div className="relative z-10 w-64 h-64 sm:w-72 sm:h-72 rounded-full p-2.5 border border-[#b98b70]/50 bg-[#f8f6ef] mb-8 md:mb-0">
+              <img
+                src={aboutStoryImg}
+                alt="Sripada Resort lawn, pool and palm surroundings"
+                className="w-full h-full rounded-full object-cover object-center"
+              />
             </div>
 
-            <div className="md:col-span-4 flex justify-center order-1 md:order-2">
-              <div className="w-64 h-64 sm:w-76 sm:h-76 rounded-full p-2.5 border border-[#b98b70]/45 bg-[#f8f6ef]">
-                <img
-                  src={longShotImg}
-                  alt="Aerial view of Sripada Resort property and pool"
-                  className="w-full h-full rounded-full object-cover object-center"
-                />
-              </div>
-            </div>
-
-            <div className="md:col-span-4 space-y-10 md:space-y-16 text-left order-3">
-              {ORBIT_RIGHT.map((node) => (
-                <div key={node.title} className="flex items-center gap-3.5">
-                  <span className="hidden md:inline-block w-2 h-2 rounded-full bg-[#173e32] shrink-0" />
-                  <span className="hidden md:inline-block w-10 h-[1px] bg-[#b98b70]/50 shrink-0" />
-                  <div>
-                    <p className="text-xs sm:text-sm font-medium text-[#173e32]">
-                      {node.title}
-                    </p>
-                    <p className="text-[11px] text-[#8C7A6B] leading-snug">
-                      {node.subtitle}
-                    </p>
-                  </div>
-                </div>
-              ))}
+            {/* 6 Clean Labels + Connector + Dot Around the Circle */}
+            <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-5 md:block">
+              {AT_A_GLANCE_NODES.map((node) => {
+                const isSelected = node.id === activeOrbitId;
+                return (
+                  <button
+                    key={node.id}
+                    type="button"
+                    onMouseEnter={() => setActiveOrbitId(node.id)}
+                    onClick={() => setActiveOrbitId(node.id)}
+                    className={`md:absolute ${node.positionClass} z-20 flex items-center gap-3 cursor-pointer text-left focus:outline-none group`}
+                  >
+                    {node.alignRight ? (
+                      <>
+                        <div>
+                          <p
+                            className={`text-xs sm:text-sm font-medium transition-colors ${
+                              isSelected ? 'text-[#173e32]' : 'text-[#173e32]/90'
+                            }`}
+                          >
+                            {node.title}
+                          </p>
+                          <p className="text-[11px] text-[#6c706b] leading-snug">
+                            {node.subtitle}
+                          </p>
+                        </div>
+                        <span className="hidden md:inline-block w-8 h-[1px] bg-[#b98b70]/60 shrink-0" />
+                        <span
+                          className={`w-2.5 h-2.5 rounded-full shrink-0 transition-transform duration-200 ${
+                            isSelected
+                              ? 'bg-[#173e32] scale-125'
+                              : 'bg-[#173e32]/85 group-hover:scale-125'
+                          }`}
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <span
+                          className={`w-2.5 h-2.5 rounded-full shrink-0 transition-transform duration-200 ${
+                            isSelected
+                              ? 'bg-[#173e32] scale-125'
+                              : 'bg-[#173e32]/85 group-hover:scale-125'
+                          }`}
+                        />
+                        <span className="hidden md:inline-block w-8 h-[1px] bg-[#b98b70]/60 shrink-0" />
+                        <div>
+                          <p
+                            className={`text-xs sm:text-sm font-medium transition-colors ${
+                              isSelected ? 'text-[#173e32]' : 'text-[#173e32]/90'
+                            }`}
+                          >
+                            {node.title}
+                          </p>
+                          <p className="text-[11px] text-[#6c706b] leading-snug">
+                            {node.subtitle}
+                          </p>
+                        </div>
+                      </>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Section 4: Explore Around SRIPADA (Sand Band) */}
-      <section className="bg-[#eae2d3] py-20 md:py-24 overflow-hidden">
-        <div className="max-w-[1380px] mx-auto px-[4.5%] max-[900px]:px-[5%]">
+      {/* Section 4: Explore Around SRIPADA (Interactive Spotlight + macOS Magnification Dock) */}
+      <section className="bg-[#eae2d3] py-20 md:py-24 px-[4.5%] max-[900px]:px-[5%]">
+        <div className="max-w-[1380px] mx-auto">
+          {/* Header Row */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
             <div>
               <p className="text-[10px] uppercase tracking-[0.24em] text-[#b98b70] font-medium mb-2">
                 NEARBY PLACES
               </p>
-              <h2 className="font-serif text-3xl sm:text-4xl md:text-[44px] font-normal text-[#173e32] mb-2">
+              <h2 className="font-serif text-3xl sm:text-4xl md:text-[46px] font-normal text-[#173e32] mb-2">
                 Explore around SRIPADA.
               </h2>
-              <p className="text-xs sm:text-sm text-[#4c504b] max-w-md leading-relaxed">
-                Make a day of it — places of interest around Nellore to visit
-                during your stay.
+              <p className="text-xs sm:text-sm text-[#4c504b] max-w-lg leading-relaxed">
+                Make a day of it — sacred hilltop temples, riverbanks and
+                forested hills around Nellore within easy reach of your stay.
               </p>
             </div>
 
             <div className="flex items-center gap-2.5 self-start sm:self-end">
               <button
                 type="button"
-                onClick={() => handleScrollNearby('left')}
-                aria-label="Scroll nearby places left"
-                className="w-9 h-9 rounded-full bg-white text-[#173e32] border border-[#173e32]/15 flex items-center justify-center hover:bg-[#f8f6ef] transition-colors cursor-pointer"
+                onClick={() =>
+                  setActiveNearbyIndex((prev) =>
+                    prev === 0 ? NEARBY_PLACES.length - 1 : prev - 1
+                  )
+                }
+                aria-label="Previous nearby destination"
+                className="w-10 h-10 rounded-full bg-white text-[#173e32] border border-[#173e32]/15 flex items-center justify-center hover:bg-[#173e32] hover:text-white transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 type="button"
-                onClick={() => handleScrollNearby('right')}
-                aria-label="Scroll nearby places right"
-                className="w-9 h-9 rounded-full bg-white text-[#173e32] border border-[#173e32]/15 flex items-center justify-center hover:bg-[#f8f6ef] transition-colors cursor-pointer"
+                onClick={() =>
+                  setActiveNearbyIndex((prev) =>
+                    prev === NEARBY_PLACES.length - 1 ? 0 : prev + 1
+                  )
+                }
+                aria-label="Next nearby destination"
+                className="w-10 h-10 rounded-full bg-white text-[#173e32] border border-[#173e32]/15 flex items-center justify-center hover:bg-[#173e32] hover:text-white transition-colors cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           </div>
-        </div>
 
-        <div className="max-w-[1380px] mx-auto pl-[4.5%] max-[900px]:pl-[5%]">
-          <div
-            ref={nearbyTrackRef}
-            className="flex gap-6 overflow-x-auto pb-2 pr-[4.5%] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {NEARBY_PLACES.map((place) => (
-              <article
-                key={place.id}
-                className="w-[310px] sm:w-[350px] shrink-0 rounded-lg bg-white overflow-hidden shadow-xs flex flex-col justify-between"
-              >
-                <div>
-                  <div className="w-full h-52 overflow-hidden">
-                    <PlaceIllustration variant={place.illustration} />
-                  </div>
-                  <div className="p-6 pb-3">
-                    <h3 className="font-serif text-2xl font-normal text-[#173e32] mb-1.5">
-                      {place.name}
-                    </h3>
-                    <p className="text-xs text-[#6c706b] leading-relaxed min-h-[38px]">
-                      {place.description}
-                    </p>
-                  </div>
-                </div>
+          {/* Featured Destination Spotlight Card */}
+          <div className="rounded-2xl bg-white overflow-hidden shadow-md border border-[#173e32]/10 grid grid-cols-1 lg:grid-cols-12">
+            {/* Large Destination Photo */}
+            <div className="lg:col-span-7 relative min-h-[300px] sm:min-h-[400px] overflow-hidden">
+              <img
+                src={activePlace.image}
+                alt={activePlace.name}
+                className="absolute inset-0 w-full h-full object-cover object-center transition-all duration-500"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15"
+              />
+              <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-md px-3.5 py-1.5 text-[11px] font-medium text-[#173e32] shadow-xs">
+                <MapPin className="w-3.5 h-3.5 text-[#b98b70]" />
+                <span>{activePlace.category}</span>
+              </div>
+              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white text-xs">
+                <span className="rounded-full bg-black/45 backdrop-blur-xs px-3 py-1">
+                  0{activeNearbyIndex + 1} / 0{NEARBY_PLACES.length}
+                </span>
+                <span className="rounded-full bg-black/45 backdrop-blur-xs px-3 py-1">
+                  Best time: {activePlace.bestTime}
+                </span>
+              </div>
+            </div>
 
-                <div className="px-6 pb-6 pt-2">
-                  <div className="flex items-center justify-between border-t border-[#173e32]/10 pt-3.5 text-[11px]">
-                    <span className="text-[#b98b70]">{place.distance}</span>
-                    <a
-                      href={place.mapUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="font-medium text-[#173e32] border-b border-[#173e32] pb-0.5 hover:text-[#2b5e4e] transition-colors"
+            {/* Editorial Details Panel */}
+            <div className="lg:col-span-5 p-7 sm:p-10 flex flex-col justify-between bg-[#faf9f5]">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.22em] text-[#b98b70] font-semibold mb-2">
+                  EXCURSION SPOTLIGHT
+                </p>
+                <h3 className="font-serif text-3xl sm:text-4xl font-normal text-[#173e32] leading-tight mb-3.5">
+                  {activePlace.name}
+                </h3>
+                <p className="text-xs sm:text-sm text-[#4c504b] leading-relaxed mb-6">
+                  {activePlace.description}
+                </p>
+
+                <div className="space-y-2.5 mb-8">
+                  {activePlace.highlights.map((point) => (
+                    <div
+                      key={point}
+                      className="flex items-center gap-2.5 text-xs sm:text-sm text-[#173e32]"
                     >
-                      View location
-                    </a>
-                  </div>
+                      <span className="w-5 h-5 rounded-full bg-[#173e32]/10 flex items-center justify-center shrink-0">
+                        <Check className="w-3 h-3 text-[#173e32]" />
+                      </span>
+                      <span>{point}</span>
+                    </div>
+                  ))}
                 </div>
-              </article>
-            ))}
+              </div>
+
+              <div className="pt-5 border-t border-[#173e32]/10 flex flex-wrap items-center justify-between gap-3">
+                <a
+                  href={activePlace.mapUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-sm bg-[#173e32] px-5 py-2.5 text-xs font-medium text-white hover:bg-[#123127] transition-colors"
+                >
+                  <MapPin className="w-3.5 h-3.5" />
+                  <span>Open in Google Maps</span>
+                </a>
+
+                <Link
+                  to="/contact"
+                  className="text-xs font-medium text-[#173e32] underline underline-offset-4 hover:text-[#2b5e4e]"
+                >
+                  Ask desk for cab / route
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Floating macOS-Style Magnification Dock */}
+          <div className="mt-8 flex justify-center">
+            <div
+              onMouseLeave={() => setHoveredDockIndex(null)}
+              className="inline-flex flex-wrap sm:flex-nowrap items-end justify-center gap-3 sm:gap-4 rounded-3xl bg-white/80 backdrop-blur-xl border border-white/90 shadow-[0_14px_34px_rgba(23,62,50,0.12)] px-4 sm:px-6 py-3.5"
+            >
+              {NEARBY_PLACES.map((place, index) => {
+                const isSelected = index === activeNearbyIndex;
+                const distance =
+                  hoveredDockIndex !== null
+                    ? Math.abs(hoveredDockIndex - index)
+                    : null;
+
+                let scaleClass = 'scale-100 translate-y-0';
+                if (distance === 0) {
+                  scaleClass = 'scale-115 -translate-y-2.5';
+                } else if (distance === 1) {
+                  scaleClass = 'scale-105 -translate-y-1';
+                } else if (isSelected) {
+                  scaleClass = 'scale-105 -translate-y-1';
+                }
+
+                return (
+                  <button
+                    key={place.id}
+                    type="button"
+                    onMouseEnter={() => {
+                      setHoveredDockIndex(index);
+                      setActiveNearbyIndex(index);
+                    }}
+                    onClick={() => setActiveNearbyIndex(index)}
+                    className={`group flex flex-col items-center gap-1.5 transition-all duration-300 ease-out cursor-pointer focus:outline-none ${scaleClass}`}
+                  >
+                    <div
+                      className={`relative w-16 h-16 sm:w-18 sm:h-18 rounded-2xl overflow-hidden shadow-sm border-2 transition-all duration-300 ${
+                        isSelected
+                          ? 'border-[#173e32] ring-2 ring-[#173e32]/20 shadow-md'
+                          : 'border-white/90 opacity-85 group-hover:opacity-100'
+                      }`}
+                    >
+                      <img
+                        src={place.image}
+                        alt={place.shortLabel}
+                        className="w-full h-full object-cover object-center"
+                      />
+                    </div>
+                    <span
+                      className={`text-[11.5px] font-medium whitespace-nowrap transition-colors ${
+                        isSelected
+                          ? 'text-[#173e32] font-semibold'
+                          : 'text-[#4c504b]'
+                      }`}
+                    >
+                      {place.shortLabel}
+                    </span>
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full transition-all duration-300 ${
+                        isSelected
+                          ? 'bg-[#173e32] scale-100'
+                          : 'bg-transparent scale-0'
+                      }`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>
@@ -1083,7 +1204,8 @@ export default function Home() {
                 </div>
 
                 <Link
-                  to="/stay"
+                  to="/booking"
+                  state={{ roomId: activeRoom.id }}
                   className="inline-flex items-center justify-center rounded-sm bg-white px-5 py-2.5 text-xs font-medium text-[#173e32] hover:bg-[#f8f6ef] transition-colors"
                 >
                   Check availability

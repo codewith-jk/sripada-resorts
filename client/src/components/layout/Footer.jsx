@@ -10,6 +10,7 @@ const exploreLinks = [
   { name: "Stay", path: "/stay" },
   { name: "Gallery", path: "/gallery" },
   { name: "Contact Us", path: "/contact" },
+  { name: "Log in", path: "/login" },
 ];
 
 const experienceLinks = [
