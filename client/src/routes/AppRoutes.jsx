@@ -7,6 +7,8 @@ import Packages from "../pages/Packages";
 import Stay from "../pages/Stay";
 import Gallery from "../pages/Gallery";
 import Contact from "../pages/Contact";
+import Login from "../pages/Login";
+import Booking from "../pages/Booking";
 
 export default function AppRoutes() {
   return (
@@ -19,6 +21,8 @@ export default function AppRoutes() {
       <Route path="/stay" element={<Stay />} />
       <Route path="/gallery" element={<Gallery />} />
       <Route path="/contact" element={<Contact />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/booking" element={<Booking />} />
     </Routes>
   );
 }

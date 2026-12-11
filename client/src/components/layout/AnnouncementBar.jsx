@@ -6,18 +6,18 @@ const announcements = [
 
 const AnnouncementBar = () => {
   return (
-    <div className="relative h-[27px] w-full overflow-hidden bg-[#173e32] text-[#f8f6ef]">
-      <div className="flex w-max animate-marquee items-center whitespace-nowrap">
+    <div className="relative flex h-[35px] w-full items-center overflow-hidden bg-[#173e32] text-[#f8f6ef]">
+      <div className="flex h-full w-max animate-marquee items-center whitespace-nowrap">
         {[...announcements, ...announcements].map((item, index) => (
           <div
             key={index}
             className="flex shrink-0 items-center gap-5 pr-5"
           >
-            <span className="text-[11px]">{item}</span>
+            <span className="text-[11.5px] tracking-wide">{item}</span>
 
             <a
               href="#booking"
-              className="flex h-[21px] items-center rounded-[4px] bg-[#e9e4d5] px-4 text-[10px] font-semibold text-[#173e32] transition hover:bg-white"
+              className="flex h-[23px] items-center rounded-[4px] bg-[#e9e4d5] px-4 text-[10.5px] font-semibold text-[#173e32] transition hover:bg-white"
             >
               Book Now
             </a>

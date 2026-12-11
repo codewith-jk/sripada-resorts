@@ -1,13 +1,31 @@
-import Navbar from "../components/layout/Navbar";
+import { Link, useLocation } from "react-router-dom";
+import Navbar from "./components/layout/Navbar";
+import Footer from "./components/layout/Footer";
+import AppRoutes from "./routes/AppRoutes";
 
-const MainLayout = ({ children }) => {
+export default function App() {
+  const { pathname } = useLocation();
+  const isLoginPage = pathname === "/login";
+  const isBookingPage = pathname === "/booking";
+
   return (
     <>
-      <Navbar />
+      {!isLoginPage && <Navbar />}
+      <AppRoutes />
+      {!isLoginPage && <Footer />}
 
-      <main>{children}</main>
+      {/* Fixed Right-Edge Vertical Book Now Tab */}
+      {!isLoginPage && !isBookingPage && (
+        <Link
+          to="/booking"
+          aria-label="Book Now"
+          className="fixed right-0 top-1/2 -translate-y-1/2 z-40 flex items-center justify-center rounded-l-lg bg-[#173e32] hover:bg-[#123127] text-[#f8f6ef] border border-r-0 border-[#b98b70]/45 px-2.5 py-5 shadow-lg transition-all duration-300 hover:pr-3.5"
+        >
+          <span className="[writing-mode:vertical-rl] rotate-180 text-[11px] font-semibold uppercase tracking-[0.24em] whitespace-nowrap">
+            Book Now
+          </span>
+        </Link>
+      )}
     </>
   );
-};
-
-export default MainLayout;
+}

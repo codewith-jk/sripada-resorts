@@ -54,6 +54,11 @@ const ACTIVITIES = [
     image: longShotImg,
     Icon: Trees,
   },
+  {
+    title: 'Bonfire',
+    description: 'End the day together around a warm evening fire.',
+    Icon: Trees,
+  },
 ];
 
 const HIGHLIGHTS = [
