@@ -59,42 +59,48 @@ const AT_A_GLANCE_NODES = [
     id: 'property',
     title: '≈ 2-acre property',
     subtitle: 'Open, green surroundings',
-    positionClass: 'md:top-[10%] md:left-[4%] md:text-right',
+    // Angle: 142° -> x = -137px, y = -107px from circle center
+    style: { top: 'calc(50% - 107px)', right: 'calc(50% + 132px)' },
     alignRight: true,
   },
   {
     id: 'location',
     title: 'Kommarapudi, near Nellore',
     subtitle: 'Andhra Pradesh',
-    positionClass: 'md:top-[10%] md:right-[4%] md:text-left',
+    // Angle: 38° -> x = +137px, y = -107px from circle center
+    style: { top: 'calc(50% - 107px)', left: 'calc(50% + 132px)' },
     alignRight: false,
   },
   {
     id: 'rooms',
     title: 'Three room categories',
     subtitle: 'Standard, Premium & Luxury',
-    positionClass: 'md:top-1/2 md:-translate-y-1/2 md:left-[0%] md:text-right',
+    // Angle: 180° -> x = -174px, y = 0px from circle center
+    style: { top: '50%', right: 'calc(50% + 169px)' },
     alignRight: true,
   },
   {
     id: 'recreation',
     title: 'Pool, rain dance & games',
     subtitle: 'Kids zone, indoor & outdoor play',
-    positionClass: 'md:top-1/2 md:-translate-y-1/2 md:right-[0%] md:text-left',
+    // Angle: 0° -> x = +174px, y = 0px from circle center
+    style: { top: '50%', left: 'calc(50% + 169px)' },
     alignRight: false,
   },
   {
     id: 'events',
     title: 'Open lawn & function hall',
     subtitle: 'For haldi, sangeet, weddings & receptions',
-    positionClass: 'md:bottom-[10%] md:left-[4%] md:text-right',
+    // Angle: 218° -> x = -137px, y = +107px from circle center
+    style: { top: 'calc(50% + 107px)', right: 'calc(50% + 132px)' },
     alignRight: true,
   },
   {
     id: 'dining',
     title: 'Restaurant on site',
     subtitle: 'Event catering on enquiry',
-    positionClass: 'md:bottom-[10%] md:right-[4%] md:text-left',
+    // Angle: 322° -> x = +137px, y = +107px from circle center
+    style: { top: 'calc(50% + 107px)', left: 'calc(50% + 132px)' },
     alignRight: false,
   },
 ];
@@ -683,16 +689,16 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Section 3: At a Glance Orbit (Figma Layout) */}
-      <section className="relative py-16 md:py-24 px-[4.5%] max-[900px]:px-[5%] overflow-hidden">
+      {/* Section 3: At a Glance Orbit (Exact Concentric Geometry) */}
+      <section className="relative pt-20 pb-24 md:pt-28 md:pb-44 px-[4.5%] max-[900px]:px-[5%] overflow-hidden">
         {/* Top Subtle Curved Dotted Trail */}
         <div
           aria-hidden="true"
-          className="pointer-events-none max-w-[1380px] mx-auto mb-3 opacity-55"
+          className="pointer-events-none max-w-[1380px] mx-auto mb-2 opacity-60"
         >
-          <svg viewBox="0 0 1200 70" className="w-full h-12" fill="none">
+          <svg viewBox="0 0 1200 60" className="w-full h-11" fill="none">
             <path
-              d="M120 22 Q420 62 720 24 T1120 38"
+              d="M140 16 Q460 54 780 18 T1120 30"
               stroke="#b98b70"
               strokeWidth="1.2"
               strokeDasharray="2 5"
@@ -700,27 +706,27 @@ export default function Home() {
           </svg>
         </div>
 
-        <div className="max-w-[1240px] mx-auto">
-          {/* Heading Above the Orbit Stage */}
-          <div className="relative z-10 text-center max-w-lg mx-auto mb-10 md:mb-12">
+        <div className="relative max-w-[1160px] mx-auto flex flex-col items-center">
+          {/* Heading */}
+          <div className="relative z-10 text-center max-w-md mx-auto mb-7 md:mb-8">
             <p className="text-[10px] uppercase tracking-[0.24em] text-[#b98b70] font-medium mb-2">
               AT A GLANCE
             </p>
-            <h2 className="font-serif text-3xl sm:text-4xl md:text-[44px] font-normal leading-[1.12] text-[#173e32]">
+            <h2 className="font-serif text-3xl sm:text-4xl md:text-[42px] font-normal leading-[1.12] text-[#173e32]">
               Everything SRIPADA offers, in one place.
             </h2>
           </div>
 
-          {/* Dedicated Orbit Ring + 6 Perimeter Nodes */}
-          <div className="relative max-w-[960px] mx-auto md:h-[460px] flex flex-col items-center justify-center">
-            {/* Outer Soft Ring Centered on the Image */}
+          {/* Orbit Ring + Center Medallion + 6 Exact Perimeter Dots */}
+          <div className="relative w-full h-auto md:h-[352px] flex flex-col items-center justify-center">
+            {/* Thick Soft Outer Halo Ring — Tightened to 700px */}
             <div
               aria-hidden="true"
-              className="hidden md:block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[430px] h-[430px] rounded-full border border-[#eae2d3]"
+              className="hidden md:block pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[56%] w-[700px] h-[700px] rounded-full border-[34px] border-[#eae2d3]/55"
             />
 
-            {/* Center Circular Image Inside Terracotta Ring */}
-            <div className="relative z-10 w-64 h-64 sm:w-72 sm:h-72 rounded-full p-2.5 border border-[#b98b70]/50 bg-[#f8f6ef] mb-8 md:mb-0">
+            {/* Thin Terracotta Ring: 348px Diameter (Radius = 174px) */}
+            <div className="relative z-10 w-[270px] h-[270px] md:w-[348px] md:h-[348px] rounded-full p-2.5 border border-[#b98b70]/60 bg-[#f8f6ef] mb-8 md:mb-0">
               <img
                 src={aboutStoryImg}
                 alt="Sripada Resort lawn, pool and palm surroundings"
@@ -728,7 +734,7 @@ export default function Home() {
               />
             </div>
 
-            {/* 6 Clean Labels + Connector + Dot Around the Circle */}
+            {/* 6 Labels With 10px Dots Centered Directly on the 174px Circle Line */}
             <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-5 md:block">
               {AT_A_GLANCE_NODES.map((node) => {
                 const isSelected = node.id === activeOrbitId;
@@ -736,30 +742,28 @@ export default function Home() {
                   <button
                     key={node.id}
                     type="button"
+                    style={node.style}
                     onMouseEnter={() => setActiveOrbitId(node.id)}
                     onClick={() => setActiveOrbitId(node.id)}
-                    className={`md:absolute ${node.positionClass} z-20 flex items-center gap-3 cursor-pointer text-left focus:outline-none group`}
+                    className={`md:absolute md:-translate-y-1/2 z-20 flex items-center gap-2.5 cursor-pointer focus:outline-none group whitespace-nowrap ${
+                      node.alignRight ? 'md:text-right' : 'md:text-left'
+                    }`}
                   >
                     {node.alignRight ? (
                       <>
                         <div>
-                          <p
-                            className={`text-xs sm:text-sm font-medium transition-colors ${
-                              isSelected ? 'text-[#173e32]' : 'text-[#173e32]/90'
-                            }`}
-                          >
+                          <p className="text-xs sm:text-[13px] font-semibold text-[#173e32] leading-snug">
                             {node.title}
                           </p>
                           <p className="text-[11px] text-[#6c706b] leading-snug">
                             {node.subtitle}
                           </p>
                         </div>
-                        <span className="hidden md:inline-block w-8 h-[1px] bg-[#b98b70]/60 shrink-0" />
                         <span
                           className={`w-2.5 h-2.5 rounded-full shrink-0 transition-transform duration-200 ${
                             isSelected
                               ? 'bg-[#173e32] scale-125'
-                              : 'bg-[#173e32]/85 group-hover:scale-125'
+                              : 'bg-[#173e32] group-hover:scale-125'
                           }`}
                         />
                       </>
@@ -769,16 +773,11 @@ export default function Home() {
                           className={`w-2.5 h-2.5 rounded-full shrink-0 transition-transform duration-200 ${
                             isSelected
                               ? 'bg-[#173e32] scale-125'
-                              : 'bg-[#173e32]/85 group-hover:scale-125'
+                              : 'bg-[#173e32] group-hover:scale-125'
                           }`}
                         />
-                        <span className="hidden md:inline-block w-8 h-[1px] bg-[#b98b70]/60 shrink-0" />
                         <div>
-                          <p
-                            className={`text-xs sm:text-sm font-medium transition-colors ${
-                              isSelected ? 'text-[#173e32]' : 'text-[#173e32]/90'
-                            }`}
-                          >
+                          <p className="text-xs sm:text-[13px] font-semibold text-[#173e32] leading-snug">
                             {node.title}
                           </p>
                           <p className="text-[11px] text-[#6c706b] leading-snug">
