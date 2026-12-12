@@ -43,6 +43,11 @@ const roomSchema = new mongoose.Schema(
       min: 0,
       default: null,
     },
+    vacantCount: {
+      type: Number,
+      min: 0,
+      default: null,
+    },
 
     areaSqFt: {
       type: Number,

@@ -124,6 +124,7 @@ export const updateRoom = async (req, res, next) => {
       "description",
       "listedInventoryCount",
       "guestReadyCount",
+      "vacantCount",
       "areaSqFt",
       "amenities",
       "airConditioningOptions",
@@ -142,6 +143,35 @@ export const updateRoom = async (req, res, next) => {
     for (const field of allowedFields) {
       if (req.body[field] !== undefined) {
         updates[field] = req.body[field];
+      }
+    }
+
+    // Validate vacant room count
+    if (updates.vacantCount !== undefined && updates.vacantCount !== null) {
+      const existingRoom = await Room.findById(req.params.id);
+
+      if (!existingRoom) {
+        return res.status(404).json({
+          success: false,
+          message: "Accommodation not found",
+        });
+      }
+
+      const totalRooms =
+        updates.listedInventoryCount ?? existingRoom.listedInventoryCount;
+
+      if (updates.vacantCount > totalRooms) {
+        return res.status(400).json({
+          success: false,
+          message: `Vacant rooms cannot exceed total rooms (${totalRooms})`,
+        });
+      }
+
+      if (updates.vacantCount > (existingRoom.guestReadyCount ?? totalRooms)) {
+        return res.status(400).json({
+          success: false,
+          message: "Vacant rooms cannot exceed guest-ready rooms",
+        });
       }
     }
 
@@ -205,3 +235,34 @@ export const deleteRoom = async (req, res, next) => {
     next(error);
   }
 };
+
+
+// Get public room availability
+export const getPublicRoomAvailability = async (req, res, next) => {
+  try {
+    const rooms = await Room.find({
+      isActive: true,
+      status: "operational",
+      vacantCount: { $ne: null },
+    })
+      .select("name category listedInventoryCount vacantCount updatedAt")
+      .sort({ sortOrder: 1 });
+
+    const availability = rooms.map((room) => ({
+      name: room.name,
+      category: room.category,
+      totalRooms: room.listedInventoryCount,
+      vacantRooms: room.vacantCount,
+      lastUpdated: room.updatedAt,
+    }));
+
+    return res.status(200).json({
+      success: true,
+      count: availability.length,
+      availability,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
