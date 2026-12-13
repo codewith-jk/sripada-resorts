@@ -8,6 +8,7 @@ import {
   updateRoom,
   deleteRoom,
   getPublicRoomAvailability,
+  updateRoomAvailability,
 } from "../controllers/room.controller.js";
 
 import { protect } from "../middleware/auth.middleware.js";
@@ -18,6 +19,7 @@ import {
   createRoomSchema,
   updateRoomSchema,
   roomIdSchema,
+  updateRoomAvailabilitySchema,
 } from "../validators/room.validator.js";
 
 const router = express.Router();
@@ -25,6 +27,17 @@ const router = express.Router();
 // Public routes
 router.get("/availability", getPublicRoomAvailability);
 router.get("/", getRooms);
+
+// Admin availability update
+router.patch(
+  "/:id/availability",
+  protect,
+  authorizeRoles("admin", "superadmin"),
+  validate(updateRoomAvailabilitySchema),
+  updateRoomAvailability
+);
+
+// Get single room
 router.get("/:id", validate(roomIdSchema), getRoomById);
 
 // Admin and Superadmin routes
@@ -34,7 +47,7 @@ router.post(
   authorizeRoles("admin", "superadmin"),
   validate(createRoomSchema),
   createRoom
-);  
+);
 
 router.patch(
   "/:id",

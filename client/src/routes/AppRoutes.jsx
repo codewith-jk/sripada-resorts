@@ -9,6 +9,7 @@ import Gallery from "../pages/Gallery";
 import Contact from "../pages/Contact";
 import Login from "../pages/Login";
 import Booking from "../pages/Booking";
+import Accommodation from "../pages/Accommodation";
 
 export default function AppRoutes() {
   return (
@@ -23,6 +24,7 @@ export default function AppRoutes() {
       <Route path="/contact" element={<Contact />} />
       <Route path="/login" element={<Login />} />
       <Route path="/booking" element={<Booking />} />
+      <Route path="/accommodation" element={<Accommodation />} />
     </Routes>
   );
 }

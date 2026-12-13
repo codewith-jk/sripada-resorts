@@ -266,3 +266,56 @@ export const getPublicRoomAvailability = async (req, res, next) => {
   }
 };
 
+
+// Update room availability (Admin / Superadmin)
+export const updateRoomAvailability = async (req, res, next) => {
+  try {
+    const { vacantCount } = req.body;
+
+    const room = await Room.findById(req.params.id);
+
+    if (!room) {
+      return res.status(404).json({
+        success: false,
+        message: "Accommodation not found",
+      });
+    }
+
+    if (vacantCount > room.listedInventoryCount) {
+      return res.status(400).json({
+        success: false,
+        message: `Vacant rooms cannot exceed total rooms (${room.listedInventoryCount})`,
+      });
+    }
+
+    if (
+      room.guestReadyCount !== null &&
+      room.guestReadyCount !== undefined &&
+      vacantCount > room.guestReadyCount
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Vacant rooms cannot exceed guest-ready rooms",
+      });
+    }
+
+    room.vacantCount = vacantCount;
+    await room.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Room availability updated successfully",
+      availability: {
+        name: room.name,
+        category: room.category,
+        totalRooms: room.listedInventoryCount,
+        vacantRooms: room.vacantCount,
+        lastUpdated: room.updatedAt,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+
