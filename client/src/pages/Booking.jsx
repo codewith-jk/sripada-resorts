@@ -26,36 +26,7 @@ import {
 import roomStandardImg from '../assets/room-standard.png';
 import roomPremiumImg from '../assets/room-premium.png';
 import poolImg from '../assets/pool.png';
-
-const ROOM_OPTIONS = [
-  {
-    id: 'standard',
-    name: 'Standard room',
-    specs: '≈ 200 sq. ft. · TV · AC or Non-AC',
-    badges: ['Wi-Fi', 'Housekeeping', 'Geyser'],
-    priceLabel: '₹X,XXX',
-    priceNumeric: 3500,
-    image: roomStandardImg,
-  },
-  {
-    id: 'premium',
-    name: 'Premium room',
-    specs: '≈ 450 sq. ft. · Private balcony · Kettle',
-    badges: ['Balcony', 'Kettle', 'Wi-Fi'],
-    priceLabel: '₹X,XXX',
-    priceNumeric: 5200,
-    image: roomPremiumImg,
-  },
-  {
-    id: 'luxury',
-    name: 'Luxury room',
-    specs: '≈ 475 sq. ft. · Balcony · Mini-fridge',
-    badges: ['Mini-fridge', 'Balcony', 'Wi-Fi'],
-    priceLabel: '₹X,XXX',
-    priceNumeric: 6800,
-    image: poolImg,
-  },
-];
+import { getRooms, getRoomAvailability } from "../services/roomService";
 
 const ADD_ONS = [
   {
@@ -93,8 +64,100 @@ export default function Booking() {
   const [adults, setAdults] = useState(state?.adults || '2');
   const [children, setChildren] = useState(state?.children || '1');
   const [selectedRoomId, setSelectedRoomId] = useState(
-    state?.roomId || 'premium'
+    state?.roomId || 'standard'
   );
+
+  // Live room data from the backend
+  const [roomOptions, setRoomOptions] = useState([]);
+  const [roomsLoading, setRoomsLoading] = useState(true);
+  const [roomsError, setRoomsError] = useState('');
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchRoomData = async () => {
+      try {
+        setRoomsLoading(true);
+        setRoomsError('');
+
+        const [roomsResponse, availabilityResponse] = await Promise.all([
+          getRooms(),
+          getRoomAvailability(),
+        ]);
+
+        const availabilityData = availabilityResponse.availability || [];
+        const availabilityByCategory = new Map(
+          availabilityData.map((item) => [item.category, item])
+        );
+
+        const imageByCategory = {
+          standard: roomStandardImg,
+          premium: roomPremiumImg,
+          luxury: poolImg,
+        };
+
+        console.log("ROOMS API RESPONSE:", roomsResponse);
+        console.log("AVAILABILITY API RESPONSE:", availabilityResponse);
+
+        console.log(
+          "OPERATIONAL ROOMS:",
+          (roomsResponse.rooms || []).filter(
+            (room) => room.isActive && room.status === "operational"
+          )
+        );
+
+        
+        const mappedRooms = (roomsResponse.rooms || [])
+          .filter((room) => room.isActive)
+          .map((room) => {
+            const currentAvailability = availabilityByCategory.get(room.category);
+
+            const weekdayPrice = Number(room.weekdayPrice) || 0;
+            const weekendPrice = Number(room.weekendPrice) || 0;
+
+            return {
+              id: room.category,
+              databaseId: room._id,
+              name: room.name,
+              specs: `≈ ${room.areaSqFt} sq. ft. · ${(room.amenities || []).join(' · ')}`,
+              badges: room.amenities || [],
+              weekdayPrice,
+              weekendPrice,
+              priceNumeric: weekdayPrice,
+              image: imageByCategory[room.category] || roomStandardImg,
+              vacantRooms: currentAvailability?.vacantRooms ?? room.vacantCount ?? 0,
+              totalRooms: room.listedInventoryCount,
+              status: room.status,
+            };
+          });
+
+
+        if (!isMounted) return;
+        setRoomOptions(mappedRooms);
+
+        const requestedRoomExists = mappedRooms.some(
+          (room) => room.id === state?.roomId
+        );
+        if (!requestedRoomExists && mappedRooms.length > 0) {
+          setSelectedRoomId(mappedRooms[0].id);
+        }
+      } catch (error) {
+        if (!isMounted) return;
+        console.error('Room loading error:', error);
+        setRoomsError(
+          error.response?.data?.message ||
+          'Unable to load room information. Please try again.'
+        );
+      } finally {
+        if (isMounted) setRoomsLoading(false);
+      }
+    };
+
+    fetchRoomData();
+    return () => {
+      isMounted = false;
+    };
+  }, [state?.roomId]);
 
   const [guest, setGuest] = useState({
     fullName: state?.fullName || 'Ravi Kumar',
@@ -141,7 +204,18 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
   }, [step]);
 
   const activeRoom =
-    ROOM_OPTIONS.find((r) => r.id === selectedRoomId) || ROOM_OPTIONS[1];
+    roomOptions.find((room) => room.id === selectedRoomId) ||
+    roomOptions[0] || {
+      id: '',
+      name: 'No room selected',
+      specs: 'Room information is currently unavailable',
+      badges: [],
+      priceNumeric: 0,
+      priceLabel: 'Contact us',
+      image: roomStandardImg,
+      vacantRooms: 0,
+      totalRooms: 0,
+    };
 
   const nightsCount = (() => {
     if (!checkIn || !checkOut) return 2;
@@ -201,6 +275,14 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
     e.preventDefault();
     if (!guest.fullName.trim() || !guest.email.trim()) {
       setStep1Error('Please enter guest full name and email to continue.');
+      return;
+    }
+    if (!activeRoom.id || activeRoom.vacantRooms < 1) {
+      setStep1Error('This room is currently not available. Please choose another room or contact the resort.');
+      return;
+    }
+    if (!activeRoom.priceNumeric || activeRoom.priceNumeric <= 0) {
+      setStep1Error('Room pricing has not been configured yet. Please contact the resort to confirm the rate.');
       return;
     }
     setStep1Error('');
@@ -550,7 +632,19 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
                 </div>
 
                 <div className="space-y-4">
-                  {ROOM_OPTIONS.map((room) => {
+                  {roomsLoading ? (
+                    <p className="py-6 text-center text-xs text-[#6c706b]">
+                      Loading available rooms...
+                    </p>
+                  ) : roomsError ? (
+                    <p className="rounded-md bg-red-50 px-4 py-3 text-xs text-red-700">
+                      {roomsError}
+                    </p>
+                  ) : roomOptions.length === 0 ? (
+                    <p className="rounded-md bg-[#f3efe6] px-4 py-3 text-xs text-[#6c706b]">
+                      No operational rooms are currently available for online selection. Please contact SRIPADA RESORTS.
+                    </p>
+                  ) : roomOptions.map((room) => {
                     const isSelected = room.id === selectedRoomId;
                     return (
                       <div
@@ -592,6 +686,9 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
                             <p className="text-xs text-[#6c706b] mb-2.5">
                               {room.specs}
                             </p>
+                            <p className="text-[11px] font-medium text-[#31765c] mb-2">
+                              {room.vacantRooms} Rooms Available
+                            </p>
 
                             <div className="flex flex-wrap items-center gap-1.5">
                               {room.badges.map((badge) => (
@@ -607,14 +704,22 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
                         </div>
 
                         <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#173e32]/10">
-                          <div className="sm:text-right">
-                            <p className="font-serif text-xl font-normal text-[#173e32]">
-                              {room.priceLabel}
+                          <div className="sm:text-right space-y-1">
+                            <p className="font-serif text-lg font-normal text-[#173e32]">
+                              ₹{room.weekdayPrice.toLocaleString('en-IN')}
                             </p>
                             <p className="text-[10px] text-[#8C7A6B]">
-                              per night
+                              Weekday · per night
+                            </p>
+
+                            <p className="font-serif text-lg font-normal text-[#173e32]">
+                              ₹{room.weekendPrice.toLocaleString('en-IN')}
+                            </p>
+                            <p className="text-[10px] text-[#8C7A6B]">
+                              Weekend · per night
                             </p>
                           </div>
+
 
                           <span
                             className={`w-4 h-4 rounded-full border flex items-center justify-center ${

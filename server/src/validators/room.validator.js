@@ -20,6 +20,8 @@ const roomBodySchema = z.object({
     z.enum(["AC", "Non-AC"])
   ).optional(),
   pricePerNight: z.number().min(0).nullable().optional(),
+  weekdayPrice: z.number().min(0).nullable().optional(),
+  weekendPrice: z.number().min(0).nullable().optional(),
   maxGuests: z.number().int().min(1).nullable().optional(),
   bedConfiguration: z.string().trim().optional(),
   images: z.array(z.string().trim()).optional(),

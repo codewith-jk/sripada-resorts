@@ -129,6 +129,8 @@ export const updateRoom = async (req, res, next) => {
       "amenities",
       "airConditioningOptions",
       "pricePerNight",
+      "weekdayPrice",
+      "weekendPrice",
       "maxGuests",
       "bedConfiguration",
       "images",

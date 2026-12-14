@@ -71,6 +71,18 @@ const roomSchema = new mongoose.Schema(
       default: null,
     },
 
+    weekdayPrice: {
+      type: Number,
+      min: 0,
+      default: null,
+    },
+
+    weekendPrice: {
+      type: Number,
+      min: 0,
+      default: null,
+    },
+
     maxGuests: {
       type: Number,
       min: 1,
