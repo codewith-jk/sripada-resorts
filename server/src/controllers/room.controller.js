@@ -1,6 +1,41 @@
 
 import Room from "../models/Room.model.js";
 
+// Validate room tariffs
+const validateRoomTariffs = (airConditioningOptions = [], tariffs = {}) => {
+  const options = airConditioningOptions;
+
+  if (!options.length) {
+    return "At least one AC/Non-AC option must be configured";
+  }
+
+  const periods = ["weekday", "weekend"];
+
+  for (const period of periods) {
+    const periodTariffs = tariffs?.[period];
+
+    if (!periodTariffs) {
+      return `${period} tariffs are required`;
+    }
+
+    for (const option of options) {
+      const key = option === "AC" ? "ac" : "nonAc";
+      const price = periodTariffs[key];
+
+      if (
+        typeof price !== "number" ||
+        !Number.isFinite(price) ||
+        price < 0
+      ) {
+        return `Valid ${option} ${period} tariff is required`;
+      }
+    }
+  }
+
+  return null;
+};
+
+
 // Get all accommodation categories
 export const getRooms = async (req, res, next) => {
   try {
@@ -33,6 +68,7 @@ export const getRooms = async (req, res, next) => {
   }
 };
 
+
 // Get single accommodation category
 export const getRoomById = async (req, res, next) => {
   try {
@@ -54,6 +90,7 @@ export const getRoomById = async (req, res, next) => {
   }
 };
 
+
 // Create accommodation category
 export const createRoom = async (req, res, next) => {
   try {
@@ -67,6 +104,7 @@ export const createRoom = async (req, res, next) => {
       areaSqFt,
       amenities,
       airConditioningOptions,
+      tariffs,
       pricePerNight,
       maxGuests,
       bedConfiguration,
@@ -76,6 +114,21 @@ export const createRoom = async (req, res, next) => {
       isActive,
       sortOrder,
     } = req.body;
+
+    // Validate tariffs when provided
+    if (tariffs) {
+      const tariffError = validateRoomTariffs(
+        airConditioningOptions || [],
+        tariffs
+      );
+
+      if (tariffError) {
+        return res.status(400).json({
+          success: false,
+          message: tariffError,
+        });
+      }
+    }
 
     const room = await Room.create({
       name,
@@ -87,6 +140,7 @@ export const createRoom = async (req, res, next) => {
       areaSqFt,
       amenities,
       airConditioningOptions,
+      tariffs,
       pricePerNight,
       maxGuests,
       bedConfiguration,
@@ -114,6 +168,7 @@ export const createRoom = async (req, res, next) => {
   }
 };
 
+
 // Update accommodation category
 export const updateRoom = async (req, res, next) => {
   try {
@@ -128,6 +183,7 @@ export const updateRoom = async (req, res, next) => {
       "areaSqFt",
       "amenities",
       "airConditioningOptions",
+      "tariffs",
       "pricePerNight",
       "weekdayPrice",
       "weekendPrice",
@@ -142,6 +198,17 @@ export const updateRoom = async (req, res, next) => {
 
     const updates = {};
 
+    // Fetch existing room once
+    const existingRoom = await Room.findById(req.params.id);
+
+    if (!existingRoom) {
+      return res.status(404).json({
+        success: false,
+        message: "Accommodation not found",
+      });
+    }
+
+    // Collect allowed updates
     for (const field of allowedFields) {
       if (req.body[field] !== undefined) {
         updates[field] = req.body[field];
@@ -150,15 +217,6 @@ export const updateRoom = async (req, res, next) => {
 
     // Validate vacant room count
     if (updates.vacantCount !== undefined && updates.vacantCount !== null) {
-      const existingRoom = await Room.findById(req.params.id);
-
-      if (!existingRoom) {
-        return res.status(404).json({
-          success: false,
-          message: "Accommodation not found",
-        });
-      }
-
       const totalRooms =
         updates.listedInventoryCount ?? existingRoom.listedInventoryCount;
 
@@ -173,6 +231,42 @@ export const updateRoom = async (req, res, next) => {
         return res.status(400).json({
           success: false,
           message: "Vacant rooms cannot exceed guest-ready rooms",
+        });
+      }
+    }
+
+    // Validate merged pricing
+    const pricingIsBeingUpdated =
+      updates.tariffs !== undefined ||
+      updates.airConditioningOptions !== undefined;
+
+    if (pricingIsBeingUpdated) {
+      const mergedTariffs = {
+        weekday: {
+          ...existingRoom.tariffs?.weekday?.toObject?.(),
+          ...existingRoom.tariffs?.weekday,
+          ...updates.tariffs?.weekday,
+        },
+        weekend: {
+          ...existingRoom.tariffs?.weekend?.toObject?.(),
+          ...existingRoom.tariffs?.weekend,
+          ...updates.tariffs?.weekend,
+        },
+      };
+
+      const options =
+        updates.airConditioningOptions ??
+        existingRoom.airConditioningOptions;
+
+      const tariffError = validateRoomTariffs(
+        options,
+        mergedTariffs
+      );
+
+      if (tariffError) {
+        return res.status(400).json({
+          success: false,
+          message: tariffError,
         });
       }
     }
@@ -216,6 +310,7 @@ export const updateRoom = async (req, res, next) => {
     next(error);
   }
 };
+
 
 // Delete accommodation category
 export const deleteRoom = async (req, res, next) => {
@@ -319,5 +414,3 @@ export const updateRoomAvailability = async (req, res, next) => {
     next(error);
   }
 };
-
-

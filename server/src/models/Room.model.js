@@ -1,6 +1,44 @@
 
 import mongoose from "mongoose";
 
+// Individual weekday/weekend tariff
+const tariffPeriodSchema = new mongoose.Schema(
+  {
+    ac: {
+      type: Number,
+      min: 0,
+      default: null,
+    },
+
+    nonAc: {
+      type: Number,
+      min: 0,
+      default: null,
+    },
+  },
+  {
+    _id: false,
+  }
+);
+
+// Complete room tariff structure
+const roomTariffSchema = new mongoose.Schema(
+  {
+    weekday: {
+      type: tariffPeriodSchema,
+      default: () => ({}),
+    },
+
+    weekend: {
+      type: tariffPeriodSchema,
+      default: () => ({}),
+    },
+  },
+  {
+    _id: false,
+  }
+);
+
 const roomSchema = new mongoose.Schema(
   {
     name: {
@@ -30,7 +68,7 @@ const roomSchema = new mongoose.Schema(
       default: "",
     },
 
-    // Inventory recorded in the project documentation
+    // Total inventory recorded in project documentation
     listedInventoryCount: {
       type: Number,
       required: true,
@@ -43,6 +81,8 @@ const roomSchema = new mongoose.Schema(
       min: 0,
       default: null,
     },
+
+    // Admin-managed vacant inventory
     vacantCount: {
       type: Number,
       min: 0,
@@ -55,16 +95,28 @@ const roomSchema = new mongoose.Schema(
       min: 0,
     },
 
-    amenities: [{
-      type: String,
-      trim: true,
-    }],
+    amenities: [
+      {
+        type: String,
+        trim: true,
+      },
+    ],
 
-    airConditioningOptions: [{
-      type: String,
-      enum: ["AC", "Non-AC"],
-    }],
+    airConditioningOptions: [
+      {
+        type: String,
+        enum: ["AC", "Non-AC"],
+      },
+    ],
 
+    // New source of truth for accommodation pricing
+    tariffs: {
+      type: roomTariffSchema,
+      default: () => ({}),
+    },
+
+    // Legacy pricing fields retained for backward compatibility.
+    // New booking calculations must use tariffs.
     pricePerNight: {
       type: Number,
       min: 0,
@@ -95,10 +147,12 @@ const roomSchema = new mongoose.Schema(
       default: "",
     },
 
-    images: [{
-      type: String,
-      trim: true,
-    }],
+    images: [
+      {
+        type: String,
+        trim: true,
+      },
+    ],
 
     inventoryVerified: {
       type: Boolean,
@@ -130,6 +184,9 @@ const roomSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+
+// Useful query indexes
+roomSchema.index({ isActive: 1, status: 1, sortOrder: 1 });
 
 const Room = mongoose.model("Room", roomSchema);
 
