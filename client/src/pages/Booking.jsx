@@ -33,22 +33,19 @@ const ADD_ONS = [
     id: 'extraBed',
     title: 'Extra bed',
     subtitle: 'Subject to room capacity (per night)',
-    priceText: '+ ₹XXX',
-    priceNumeric: 900,
+    priceText: 'Price on request',
   },
   {
     id: 'bonfire',
     title: 'Evening bonfire',
     subtitle: 'Private group setup after sunset',
-    priceText: '+ ₹XXX',
-    priceNumeric: 1200,
+    priceText: 'Price on request',
   },
   {
     id: 'decor',
     title: 'Celebration decor',
     subtitle: 'Flowers, balloons and cake table',
-    priceText: '+ ₹XX,XXX',
-    priceNumeric: 2500,
+    priceText: 'Price on request',
   },
 ];
 
@@ -66,6 +63,9 @@ export default function Booking() {
   const [selectedRoomId, setSelectedRoomId] = useState(
     state?.roomId || 'standard'
   );
+  const [selectedAcType, setSelectedAcType] = useState('AC');
+  const [extraMattress, setExtraMattress] = useState(false);
+  const [showFullPriceDetails, setShowFullPriceDetails] = useState(false);
 
   // Live room data from the backend
   const [roomOptions, setRoomOptions] = useState([]);
@@ -112,20 +112,17 @@ export default function Booking() {
           .map((room) => {
             const currentAvailability = availabilityByCategory.get(room.category);
 
-            const weekdayPrice = Number(room.weekdayPrice) || 0;
-            const weekendPrice = Number(room.weekendPrice) || 0;
-
             return {
               id: room.category,
               databaseId: room._id,
               name: room.name,
               specs: `≈ ${room.areaSqFt} sq. ft. · ${(room.amenities || []).join(' · ')}`,
               badges: room.amenities || [],
-              weekdayPrice,
-              weekendPrice,
-              priceNumeric: weekdayPrice,
+              acOptions: room.airConditioningOptions || [],
+              tariffs: room.tariffs || {},
               image: imageByCategory[room.category] || roomStandardImg,
-              vacantRooms: currentAvailability?.vacantRooms ?? room.vacantCount ?? 0,
+              // AC and Non-AC share the same category inventory.
+              vacantRooms: currentAvailability?.vacantRooms ?? room.vacantCount ?? null,
               totalRooms: room.listedInventoryCount,
               status: room.status,
             };
@@ -173,7 +170,7 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
 
   // Step 2: Payment
   const [holdSeconds, setHoldSeconds] = useState(10 * 60 - 18); // 09:42 left
-  const [paymentPlan, setPaymentPlan] = useState('full'); // 'full' | 'advance'
+  const [paymentPlan, setPaymentPlan] = useState('advance'); // 'full' | 'advance'
   const [paymentMethod, setPaymentMethod] = useState('upi'); // 'upi' | 'card' | 'netbanking' | 'wallet'
   const [selectedUpiApp, setSelectedUpiApp] = useState('Google Pay');
   const [upiId, setUpiId] = useState('');
@@ -210,20 +207,51 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
       name: 'No room selected',
       specs: 'Room information is currently unavailable',
       badges: [],
-      priceNumeric: 0,
-      priceLabel: 'Contact us',
+      acOptions: [],
+      tariffs: {},
       image: roomStandardImg,
-      vacantRooms: 0,
+      vacantRooms: null,
       totalRooms: 0,
+      status: 'not-available',
     };
 
   const nightsCount = (() => {
-    if (!checkIn || !checkOut) return 2;
-    const start = new Date(`${checkIn}T00:00:00`);
-    const end = new Date(`${checkOut}T00:00:00`);
+    if (!checkIn || !checkOut) return 0;
+    const [sy, sm, sd] = checkIn.split('-').map(Number);
+    const [ey, em, ed] = checkOut.split('-').map(Number);
+    const start = new Date(sy, sm - 1, sd);
+    const end = new Date(ey, em - 1, ed);
     const diff = Math.round((end - start) / (1000 * 60 * 60 * 24));
-    return diff > 0 ? diff : 2;
+    return diff > 0 ? diff : 0;
   })();
+
+  const selectedTariffKey = selectedAcType === 'AC' ? 'ac' : 'nonAc';
+  const nightlyBreakdown = (() => {
+    if (!checkIn || !checkOut || nightsCount <= 0) return [];
+    const [year, month, day] = checkIn.split('-').map(Number);
+    const cursor = new Date(year, month - 1, day);
+    return Array.from({ length: nightsCount }, (_, index) => {
+      const night = new Date(cursor);
+      night.setDate(cursor.getDate() + index);
+      const weekday = night.getDay();
+      // Client-confirmed tariff calendar: Friday, Saturday and Sunday are weekend.
+      const period = [0, 5, 6].includes(weekday) ? 'weekend' : 'weekday';
+      const rawPrice = activeRoom.tariffs?.[period]?.[selectedTariffKey];
+      return {
+        date: night,
+        period,
+        price: typeof rawPrice === 'number' ? rawPrice : null,
+      };
+    });
+  })();
+
+  const hasCompleteTariff =
+    nightlyBreakdown.length > 0 &&
+    nightlyBreakdown.every((night) => night.price !== null);
+  const selectedNightlyPrice =
+    nightlyBreakdown.length > 0 && nightlyBreakdown[0].price !== null
+      ? nightlyBreakdown[0].price
+      : null;
 
   const toggleAddOn = (id) => {
     setSelectedAddOns((prev) =>
@@ -256,13 +284,35 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
     selectedAddOns.includes(a.id)
   ).map((a) => a.title);
 
-  const roomSubtotal = activeRoom.priceNumeric * nightsCount;
-  const addOnsSubtotal = ADD_ONS.filter((a) =>
-    selectedAddOns.includes(a.id)
-  ).reduce((sum, item) => sum + item.priceNumeric, 0);
-  const taxesSubtotal = Math.round((roomSubtotal + addOnsSubtotal) * 0.12);
-  const totalBookingAmount = roomSubtotal + addOnsSubtotal + taxesSubtotal;
-  const advanceAmount = Math.round(totalBookingAmount * 0.3);
+  // Occupancy: base tariff includes up to 2 adults + 1 child.
+  // Maximum occupancy is 4 guests per room.
+  const adultCount = Number(adults) || 0;
+  const childCount = Number(children) || 0;
+  const extraAdults = Math.max(0, adultCount - 2);
+  const extraChildren = Math.max(0, childCount - 1);
+  const extraAdultRate = activeRoom.id === 'luxury' ? 1500 : activeRoom.id === 'premium' ? 1000 : 0;
+  const extraAdultPerNight = extraAdults * extraAdultRate;
+  const extraChildPerNight = extraChildren * 500;
+  const extraMattressPerNight = extraMattress && ['premium', 'luxury'].includes(activeRoom.id) ? 500 : 0;
+
+  const roomSubtotal = hasCompleteTariff
+    ? nightlyBreakdown.reduce((sum, night) => sum + night.price, 0)
+    : 0;
+  const guestExtrasSubtotal = (extraAdultPerNight + extraChildPerNight) * nightsCount;
+  const mattressSubtotal = extraMattressPerNight * nightsCount;
+  // Other optional experiences remain quote-on-request until management approves rates.
+  const addOnsSubtotal = 0;
+  const taxableSubtotal = roomSubtotal + guestExtrasSubtotal + mattressSubtotal + addOnsSubtotal;
+  const taxesSubtotal = Math.round(taxableSubtotal * 0.06);
+  const totalBookingAmount = taxableSubtotal + taxesSubtotal;
+  const advanceAmount = Math.round(totalBookingAmount * 0.5);
+  const balanceAmount = totalBookingAmount - advanceAmount;
+  const formatCurrency = (amount) =>
+    `₹${Number(amount || 0).toLocaleString('en-IN')}`;
+  const formatTariff = (amount) =>
+    typeof amount === 'number' && Number.isFinite(amount)
+      ? formatCurrency(amount)
+      : 'Not available';
   const payableNowNumeric =
     paymentPlan === 'full' ? totalBookingAmount : advanceAmount;
 
@@ -277,12 +327,28 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
       setStep1Error('Please enter guest full name and email to continue.');
       return;
     }
-    if (!activeRoom.id || activeRoom.vacantRooms < 1) {
-      setStep1Error('This room is currently not available. Please choose another room or contact the resort.');
+    if (!checkIn || !checkOut || nightsCount <= 0) {
+      setStep1Error('Please select a valid check-in and check-out date.');
       return;
     }
-    if (!activeRoom.priceNumeric || activeRoom.priceNumeric <= 0) {
-      setStep1Error('Room pricing has not been configured yet. Please contact the resort to confirm the rate.');
+    if (!activeRoom.id || activeRoom.status !== 'operational' || activeRoom.vacantRooms < 1) {
+      setStep1Error('This accommodation is not currently available for online booking. Please choose an operational room or contact the resort.');
+      return;
+    }
+    if (!activeRoom.acOptions.includes(selectedAcType)) {
+      setStep1Error('Please select a valid AC / Non-AC room option.');
+      return;
+    }
+    if (adultCount + childCount > 4) {
+      setStep1Error('A maximum of 4 guests is allowed per room.');
+      return;
+    }
+    if (activeRoom.id === 'standard' && adultCount > 2) {
+      setStep1Error('Standard Rooms allow a maximum of 2 adults. Please reduce adults or choose Premium / Luxury.');
+      return;
+    }
+    if (!hasCompleteTariff || roomSubtotal <= 0) {
+      setStep1Error('The selected room tariff is not configured for all selected dates. Please contact the resort.');
       return;
     }
     setStep1Error('');
@@ -298,9 +364,7 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
       );
       return;
     }
-    setStep2Error('');
-    setStep(3);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setStep2Error('Online payment is not connected yet. No payment has been processed and no booking has been confirmed. The booking API and payment gateway must be integrated before enabling confirmation.');
   };
 
   const handleCopyBookingId = () => {
@@ -314,10 +378,11 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
       `SRIPADA RESORTS - STAY BOOKING RECEIPT`,
       `Booking ID: ${bookingId}`,
       `Status: Confirmed`,
-      `Room: ${activeRoom.name} (${activeRoom.specs})`,
+      `Room: ${activeRoom.name} (${selectedAcType}) - ${activeRoom.specs}`,
       `Check-in: ${formatDisplayDate(checkIn, 'Fri, 12 Dec 2026')}`,
       `Check-out: ${formatDisplayDate(checkOut, 'Sun, 14 Dec 2026')}`,
       `Guests: ${guestsSummaryText} · 1 room · ${nightsCount} nights`,
+      `Total: ${formatCurrency(totalBookingAmount)} (includes 6% tax)`,
       `Add-ons: ${activeAddOnTitles.length ? activeAddOnTitles.join(', ') : 'None'}`,
       `Booked by: ${guest.fullName} (${guest.email})`,
       `Location: SRIPADA Resorts, Kommarapudi, Nellore, Andhra Pradesh`,
@@ -558,14 +623,14 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
 
                   <div>
                     <label className="block text-[11px] font-medium text-[#4c504b] mb-1.5">
-                      Adults
+                      Adults (12+ years)
                     </label>
                     <select
                       value={adults}
-                      onChange={(e) => setAdults(e.target.value)}
+                      onChange={(e) => { const next = Number(e.target.value); if (next + Number(children) <= 4) setAdults(String(next)); }}
                       className="w-full rounded-md border border-[#173e32]/15 bg-white px-3.5 py-2.5 text-xs text-[#173e32] focus:border-[#173e32] focus:outline-none"
                     >
-                      {[1, 2, 3, 4, 5, 6].map((n) => (
+                      {[1, 2, 3, 4].filter((n) => n + Number(children) <= 4 && (activeRoom.id !== 'standard' || n <= 2)).map((n) => (
                         <option key={n} value={String(n)}>
                           {n}
                         </option>
@@ -575,14 +640,14 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
 
                   <div>
                     <label className="block text-[11px] font-medium text-[#4c504b] mb-1.5">
-                      Children
+                      Children (1–12 years)
                     </label>
                     <select
                       value={children}
-                      onChange={(e) => setChildren(e.target.value)}
+                      onChange={(e) => { const next = Number(e.target.value); if (Number(adults) + next <= 4) setChildren(String(next)); }}
                       className="w-full rounded-md border border-[#173e32]/15 bg-white px-3.5 py-2.5 text-xs text-[#173e32] focus:border-[#173e32] focus:outline-none"
                     >
-                      {[0, 1, 2, 3, 4].map((n) => (
+                      {[0, 1, 2, 3].filter((n) => Number(adults) + n <= 4).map((n) => (
                         <option key={n} value={String(n)}>
                           {n}
                         </option>
@@ -595,7 +660,7 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
                   <p className="flex items-center gap-2 font-medium text-[#173e32]">
                     <span className="inline-block w-2 h-2 rounded-full bg-[#2b7a5b]" />
                     <span>
-                      {nightsCount} {nightsCount === 1 ? 'night' : 'nights'} (23h) · Check-in 11:00 AM · Check-out 10:00 AM
+                      {nightsCount} {nightsCount === 1 ? 'night' : 'nights'} · Check-in 11:00 AM · Check-out 10:00 AM
                     </span>
                   </p>
 
@@ -612,6 +677,17 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
                     )}
                   </div>
                 </div>
+                <p className="mt-3 text-[11px] leading-relaxed text-[#6c706b]">Base tariff includes 2 adults and 1 child. Extra child: ₹500 per night. Extra adult: {activeRoom.id === 'luxury' ? '₹1,500' : activeRoom.id === 'premium' ? '₹1,000' : 'not permitted in Standard Room'} per night. Maximum 4 guests per room.</p>
+                {['premium', 'luxury'].includes(activeRoom.id) && (
+                  <div className="mt-4 rounded-lg border border-[#173e32]/12 p-3.5">
+                    <p className="text-[11px] font-medium text-[#173e32] mb-2">Extra mattress · ₹500 per night</p>
+                    <div className="flex flex-wrap gap-4 text-xs text-[#4c504b]">
+                      <label className="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="extra-mattress" checked={extraMattress} onChange={() => setExtraMattress(true)} className="accent-[#173e32]" /> Yes, add mattress</label>
+                      <label className="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="extra-mattress" checked={!extraMattress} onChange={() => setExtraMattress(false)} className="accent-[#173e32]" /> No</label>
+                    </div>
+                    <p className="mt-2 text-[10px] text-[#8C7A6B]">Subject to availability and resort approval.</p>
+                  </div>
+                )}
               </div>
 
               {/* 2 Choose your room */}
@@ -627,7 +703,7 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
                   </div>
 
                   <span className="text-[11px] text-[#8C7A6B]">
-                    Prices per night, before taxes
+                    Select your preferred room type
                   </span>
                 </div>
 
@@ -651,11 +727,17 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
                         key={room.id}
                         role="button"
                         tabIndex={0}
-                        onClick={() => setSelectedRoomId(room.id)}
+                        onClick={() => {
+                          setSelectedRoomId(room.id);
+                          if (!['premium', 'luxury'].includes(room.id)) setExtraMattress(false);
+                          setSelectedAcType(room.acOptions.includes('AC') ? 'AC' : (room.acOptions[0] || 'AC'));
+                        }}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
                             e.preventDefault();
                             setSelectedRoomId(room.id);
+                            if (!['premium', 'luxury'].includes(room.id)) setExtraMattress(false);
+                            setSelectedAcType(room.acOptions.includes('AC') ? 'AC' : (room.acOptions[0] || 'AC'));
                           }
                         }}
                         className={`rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all cursor-pointer border ${
@@ -686,39 +768,33 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
                             <p className="text-xs text-[#6c706b] mb-2.5">
                               {room.specs}
                             </p>
-                            <p className="text-[11px] font-medium text-[#31765c] mb-2">
-                              {room.vacantRooms} Rooms Available
+                            <p className={`text-[11px] font-medium mb-2 ${room.vacantRooms > 0 && room.status === 'operational' ? 'text-[#31765c]' : 'text-[#8C7A6B]'}`}>
+                              {room.status !== 'operational'
+                                ? 'Currently not available for booking'
+                                : room.vacantRooms === null
+                                  ? 'Availability being updated'
+                                  : `${room.vacantRooms} Rooms Available`}
                             </p>
-
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              {room.badges.map((badge) => (
-                                <span
-                                  key={badge}
-                                  className="rounded-sm bg-[#f3efe6] px-2 py-0.5 text-[10px] text-[#4c504b]"
-                                >
-                                  {badge}
-                                </span>
-                              ))}
-                            </div>
+                            {isSelected && room.acOptions.length > 0 && (
+                              <div className="mt-3 max-w-[190px]" onClick={(event) => event.stopPropagation()}>
+                                <span className="block text-[10px] font-medium text-[#6c706b] mb-2">Choose room type</span>
+                                <div className="flex flex-wrap gap-2">
+                                  {room.acOptions.map((option) => (
+                                    <label key={option} className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs cursor-pointer transition-colors ${selectedAcType === option ? 'border-[#173e32] bg-[#eae2d3]/70 text-[#173e32]' : 'border-[#173e32]/20 bg-white text-[#6c706b]'}`}>
+                                      <input type="radio" name={`ac-type-${room.id}`} value={option} checked={selectedAcType === option} onChange={() => setSelectedAcType(option)} className="accent-[#173e32]" />
+                                      {option}
+                                    </label>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
                           </div>
                         </div>
 
                         <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#173e32]/10">
-                          <div className="sm:text-right space-y-1">
-                            <p className="font-serif text-lg font-normal text-[#173e32]">
-                              ₹{room.weekdayPrice.toLocaleString('en-IN')}
-                            </p>
-                            <p className="text-[10px] text-[#8C7A6B]">
-                              Weekday · per night
-                            </p>
-
-                            <p className="font-serif text-lg font-normal text-[#173e32]">
-                              ₹{room.weekendPrice.toLocaleString('en-IN')}
-                            </p>
-                            <p className="text-[10px] text-[#8C7A6B]">
-                              Weekend · per night
-                            </p>
-                          </div>
+                          <span className="text-[10px] text-[#8C7A6B]">
+                            {isSelected ? `${selectedAcType} selected` : 'Select room'}
+                          </span>
 
 
                           <span
@@ -873,7 +949,7 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
                     </h2>
                   </div>
 
-                  <span className="text-[11px] text-[#8C7A6B]">Optional</span>
+                  <span className="text-[11px] text-[#8C7A6B]">Optional · rates on request</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -918,6 +994,16 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
                     );
                   })}
                 </div>
+              </div>
+
+              <div className="rounded-xl border border-[#9b4d3c]/25 bg-[#fff8f5] p-5 sm:p-6">
+                <h3 className="text-xs font-bold tracking-[0.12em] text-[#8e382c] mb-3">IMPORTANT NOTICE</h3>
+                <ul className="list-disc pl-4 space-y-2 text-[11px] leading-relaxed text-[#4c504b]">
+                  <li>Unmarried couples are strictly not permitted.</li>
+                  <li>Entry is restricted to married couples only. Valid proof of marriage may be required at the time of check-in.</li>
+                  <li>No refund will be issued if entry is denied due to non-compliance with this policy, including unmarried couples or unrelated guests.</li>
+                </ul>
+                <p className="mt-3 text-[11px] font-semibold leading-relaxed text-[#8e382c]">Please ensure you meet the eligibility requirements before making a booking.</p>
               </div>
 
               {/* Verification Footnote Bar */}
@@ -972,6 +1058,10 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
                       </dd>
                     </div>
                     <div className="flex items-center justify-between gap-4">
+                      <dt className="text-[#6c706b]">Room type</dt>
+                      <dd className="font-medium text-[#173e32]">{selectedAcType}</dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
                       <dt className="text-[#6c706b]">Guests</dt>
                       <dd className="font-medium text-[#173e32]">
                         {guestsSummaryText}
@@ -986,38 +1076,30 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
                   </dl>
 
                   <dl className="py-4 space-y-2 text-xs border-b border-[#173e32]/10">
-                    <div className="flex items-center justify-between gap-4">
-                      <dt className="text-[#6c706b]">
-                        Room × {nightsCount}{' '}
-                        {nightsCount === 1 ? 'night' : 'nights'}
-                      </dt>
-                      <dd className="text-[#173e32]">₹X,XXX</dd>
-                    </div>
-                    <div className="flex items-center justify-between gap-4">
-                      <dt className="text-[#6c706b]">
-                        Add-ons ·{' '}
-                        {activeAddOnTitles.length > 0
-                          ? activeAddOnTitles.join(', ')
-                          : 'None'}
-                      </dt>
-                      <dd className="text-[#173e32]">
-                        {activeAddOnTitles.length > 0 ? '₹XXX' : '₹0'}
-                      </dd>
-                    </div>
-                    <div className="flex items-center justify-between gap-4">
-                      <dt className="text-[#6c706b]">Taxes &amp; fees</dt>
-                      <dd className="text-[#173e32]">₹XXX</dd>
-                    </div>
+                    <div className="flex items-center justify-between gap-4"><dt className="text-[#6c706b]">Room tariff ({selectedAcType})</dt><dd className="text-[#173e32]">{formatCurrency(roomSubtotal)}</dd></div>
+                    {extraAdults > 0 && <div className="flex items-center justify-between gap-4"><dt className="text-[#6c706b]">Extra adults × {extraAdults}</dt><dd className="text-[#173e32]">{formatCurrency(extraAdultPerNight * nightsCount)}</dd></div>}
+                    {extraChildren > 0 && <div className="flex items-center justify-between gap-4"><dt className="text-[#6c706b]">Extra children × {extraChildren}</dt><dd className="text-[#173e32]">{formatCurrency(extraChildPerNight * nightsCount)}</dd></div>}
+                    {extraMattress && <div className="flex items-center justify-between gap-4"><dt className="text-[#6c706b]">Extra mattress</dt><dd className="text-[#173e32]">{formatCurrency(mattressSubtotal)}</dd></div>}
+                    <div className="flex items-center justify-between gap-4"><dt className="text-[#6c706b]">Taxes &amp; fees (6%)</dt><dd className="text-[#173e32]">{formatCurrency(taxesSubtotal)}</dd></div>
                   </dl>
+                  <button type="button" onClick={() => setShowFullPriceDetails((v) => !v)} className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#173e32] underline underline-offset-2">{showFullPriceDetails ? 'Hide price details' : 'View full price details'} <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showFullPriceDetails ? 'rotate-180' : ''}`} /></button>
+                  {showFullPriceDetails && <div className="mt-3 rounded-lg bg-[#faf9f5] p-3 space-y-2 text-[11px] text-[#4c504b]">
+                    <p className="font-semibold text-[#173e32]">Night-wise room tariff · {selectedAcType}</p>
+                    {nightlyBreakdown.map((night, index) => <div key={`${night.date.toISOString()}-${index}`} className="flex justify-between gap-3"><span>{night.date.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})} · {night.period === 'weekend' ? 'Weekend' : 'Weekday'}</span><span>{night.price === null ? 'Rate unavailable' : formatCurrency(night.price)}</span></div>)}
+                    <div className="border-t border-[#173e32]/10 pt-2"><p>AC rate: {formatTariff(activeRoom.tariffs?.weekday?.ac)} weekday / {formatTariff(activeRoom.tariffs?.weekend?.ac)} weekend</p><p>Non-AC rate: {formatTariff(activeRoom.tariffs?.weekday?.nonAc)} weekday / {formatTariff(activeRoom.tariffs?.weekend?.nonAc)} weekend</p><p>Extra child: ₹500 / child / night</p><p>Extra adult: {activeRoom.id === 'luxury' ? '₹1,500' : activeRoom.id === 'premium' ? '₹1,000' : 'Not permitted'} / adult / night</p><p>Extra mattress: ₹500 / night {['premium','luxury'].includes(activeRoom.id) ? '(if selected)' : '(not available for Standard)'}</p><p>Tax: 6% of room and selected extras</p></div>
+                  </div>}
 
                   <div className="pt-4 pb-5 flex items-baseline justify-between">
                     <span className="text-xs font-medium text-[#173e32]">
                       Total payable
                     </span>
                     <span className="font-serif text-2xl font-normal text-[#173e32]">
-                      ₹X,XXX
+                      {formatCurrency(totalBookingAmount)}
                     </span>
                   </div>
+                  <p className="text-[10px] text-[#8C7A6B] -mt-3 mb-4">
+                    {selectedAcType} · Date-wise tariff · 6% tax applied
+                  </p>
 
                   <button
                     type="submit"
@@ -1126,7 +1208,7 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
                         <span>Pay full amount</span>
                       </span>
                       <span className="font-serif text-lg text-[#173e32]">
-                        ₹X,XXX
+                        {formatCurrency(totalBookingAmount)}
                       </span>
                     </div>
                     <p className="text-[11px] text-[#6c706b] pl-5">
@@ -1156,14 +1238,14 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
                             <span className="w-1.5 h-1.5 rounded-full bg-[#173e32]" />
                           )}
                         </span>
-                        <span>Pay advance (30%)</span>
+                        <span>Pay advance (50%)</span>
                       </span>
                       <span className="font-serif text-lg text-[#173e32]">
-                        ₹X,XXX
+                        {formatCurrency(advanceAmount)}
                       </span>
                     </div>
                     <p className="text-[11px] text-[#6c706b] pl-5">
-                      Balance ₹X,XXX payable at check-in
+                      Balance {formatCurrency(balanceAmount)} payable at check-in
                     </p>
                   </button>
                 </div>
@@ -1512,9 +1594,7 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
                     <span>Cancellation policy</span>
                   </p>
                   <p className="text-[11px] text-[#6c706b] leading-relaxed">
-                    Free cancellation up to XX hours before check-in. After that,
-                    the advance is non-refundable. The final policy is shared
-                    with your confirmation.
+                    72+ hours before check-in: 100% advance refund. From 24 to under 72 hours: 50% refund. Under 24 hours or no-show: no refund.
                   </p>
                 </div>
 
@@ -1585,6 +1665,10 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
                       </dd>
                     </div>
                     <div className="flex items-center justify-between gap-4">
+                      <dt className="text-[#6c706b]">Room type</dt>
+                      <dd className="font-medium text-[#173e32]">{selectedAcType}</dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
                       <dt className="text-[#6c706b]">Guests</dt>
                       <dd className="font-medium text-[#173e32]">
                         {guestsSummaryText}
@@ -1599,45 +1683,37 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
                   </dl>
 
                   <dl className="py-4 space-y-2 text-xs border-b border-[#173e32]/10">
-                    <div className="flex items-center justify-between gap-4">
-                      <dt className="text-[#6c706b]">
-                        Room × {nightsCount}{' '}
-                        {nightsCount === 1 ? 'night' : 'nights'}
-                      </dt>
-                      <dd className="text-[#173e32]">₹X,XXX</dd>
-                    </div>
-                    <div className="flex items-center justify-between gap-4">
-                      <dt className="text-[#6c706b]">
-                        Add-ons ·{' '}
-                        {activeAddOnTitles.length > 0
-                          ? activeAddOnTitles.join(', ')
-                          : 'None'}
-                      </dt>
-                      <dd className="text-[#173e32]">
-                        {activeAddOnTitles.length > 0 ? '₹XXX' : '₹0'}
-                      </dd>
-                    </div>
-                    <div className="flex items-center justify-between gap-4">
-                      <dt className="text-[#6c706b]">Taxes &amp; fees</dt>
-                      <dd className="text-[#173e32]">₹XXX</dd>
-                    </div>
+                    <div className="flex items-center justify-between gap-4"><dt className="text-[#6c706b]">Room tariff ({selectedAcType})</dt><dd className="text-[#173e32]">{formatCurrency(roomSubtotal)}</dd></div>
+                    {extraAdults > 0 && <div className="flex items-center justify-between gap-4"><dt className="text-[#6c706b]">Extra adults × {extraAdults}</dt><dd className="text-[#173e32]">{formatCurrency(extraAdultPerNight * nightsCount)}</dd></div>}
+                    {extraChildren > 0 && <div className="flex items-center justify-between gap-4"><dt className="text-[#6c706b]">Extra children × {extraChildren}</dt><dd className="text-[#173e32]">{formatCurrency(extraChildPerNight * nightsCount)}</dd></div>}
+                    {extraMattress && <div className="flex items-center justify-between gap-4"><dt className="text-[#6c706b]">Extra mattress</dt><dd className="text-[#173e32]">{formatCurrency(mattressSubtotal)}</dd></div>}
+                    <div className="flex items-center justify-between gap-4"><dt className="text-[#6c706b]">Taxes &amp; fees (6%)</dt><dd className="text-[#173e32]">{formatCurrency(taxesSubtotal)}</dd></div>
                   </dl>
+                  <button type="button" onClick={() => setShowFullPriceDetails((v) => !v)} className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#173e32] underline underline-offset-2">{showFullPriceDetails ? 'Hide price details' : 'View full price details'} <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showFullPriceDetails ? 'rotate-180' : ''}`} /></button>
+                  {showFullPriceDetails && <div className="mt-3 rounded-lg bg-[#faf9f5] p-3 space-y-2 text-[11px] text-[#4c504b]">
+                    <p className="font-semibold text-[#173e32]">Night-wise room tariff · {selectedAcType}</p>
+                    {nightlyBreakdown.map((night, index) => <div key={`${night.date.toISOString()}-${index}`} className="flex justify-between gap-3"><span>{night.date.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})} · {night.period === 'weekend' ? 'Weekend' : 'Weekday'}</span><span>{night.price === null ? 'Rate unavailable' : formatCurrency(night.price)}</span></div>)}
+                    <div className="border-t border-[#173e32]/10 pt-2"><p>AC rate: {formatTariff(activeRoom.tariffs?.weekday?.ac)} weekday / {formatTariff(activeRoom.tariffs?.weekend?.ac)} weekend</p><p>Non-AC rate: {formatTariff(activeRoom.tariffs?.weekday?.nonAc)} weekday / {formatTariff(activeRoom.tariffs?.weekend?.nonAc)} weekend</p><p>Extra child: ₹500 / child / night</p><p>Extra adult: {activeRoom.id === 'luxury' ? '₹1,500' : activeRoom.id === 'premium' ? '₹1,000' : 'Not permitted'} / adult / night</p><p>Extra mattress: ₹500 / night {['premium','luxury'].includes(activeRoom.id) ? '(if selected)' : '(not available for Standard)'}</p><p>Tax: 6% of room and selected extras</p></div>
+                  </div>}
 
                   <div className="pt-4 pb-5 flex items-baseline justify-between">
                     <span className="text-xs font-medium text-[#173e32]">
                       Total payable
                     </span>
                     <span className="font-serif text-2xl font-normal text-[#173e32]">
-                      ₹X,XXX
+                      {formatCurrency(totalBookingAmount)}
                     </span>
                   </div>
+                  <p className="text-[10px] text-[#8C7A6B] -mt-3 mb-4">
+                    50% advance: {formatCurrency(advanceAmount)} · Balance at check-in: {formatCurrency(balanceAmount)}
+                  </p>
 
                   <button
                     type="submit"
                     className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-[#173e32] px-5 py-3 text-xs font-medium text-white hover:bg-[#123127] transition-colors cursor-pointer"
                   >
                     <Lock className="w-3.5 h-3.5" />
-                    <span>Pay ₹X,XXX</span>
+                    <span>Pay {formatCurrency(payableNowNumeric)}</span>
                   </button>
 
                   <p className="text-[11px] text-[#8C7A6B] text-center mt-3 flex items-center justify-center gap-1.5">
@@ -1810,10 +1886,10 @@ const [selectedAddOns, setSelectedAddOns] = useState([]);
                           Amount paid
                         </p>
                         <p className="font-semibold text-[#173e32] text-sm">
-                          ₹X,XXX
+                          {formatCurrency(payableNowNumeric)}
                         </p>
                         <p className="text-[11px] text-[#6c706b] mt-0.5">
-                          {paymentMethod.toUpperCase()} · Ref XXXXXXXX
+                          {paymentMethod.toUpperCase()} · Payment reference pending
                         </p>
                       </div>
 
