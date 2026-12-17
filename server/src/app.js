@@ -9,12 +9,14 @@ import rateLimit from "express-rate-limit";
 // Routes
 import authRoutes from "./routes/auth.routes.js";
 import roomRoutes from "./routes/room.routes.js";
+import customerAuthRoutes from "./routes/customer-auth.routes.js";
 
 // Error Middleware
 import {
   notFound,
   errorHandler,
 } from "./middleware/error.middleware.js";
+
 
 const app = express();
 
@@ -78,11 +80,14 @@ app.get("/api/v1/health", (req, res) => {
 // API ROUTES
 // =====================================
 
-// Authentication APIs
+// Admin Authentication APIs
 app.use("/api/v1/auth", authRoutes);
 
 // Accommodation / Room APIs
 app.use("/api/v1/rooms", roomRoutes);
+
+// Customer Authentication APIs
+app.use("/api/v1/customer-auth", customerAuthRoutes);
 
 // =====================================
 // 404 NOT FOUND
