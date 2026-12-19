@@ -1,3 +1,4 @@
+
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import Navbar from "./components/layout/Navbar";
@@ -16,20 +17,28 @@ function ScrollToTop() {
 
 function App() {
   const { pathname } = useLocation();
+
   const isLoginPage = pathname === "/login";
   const isBookingPage = pathname === "/booking";
+  const isResetPasswordPage = pathname.startsWith("/reset-password");
+
+  const hideFooter = isLoginPage || isResetPasswordPage;
+  const hideBookNow = isLoginPage || isBookingPage || isResetPasswordPage;
 
   return (
     <div className="min-h-screen flex flex-col">
       <ScrollToTop />
+
       <Navbar />
+
       <div className="flex-1">
         <AppRoutes />
       </div>
-      {!isLoginPage && <Footer />}
+
+      {!hideFooter && <Footer />}
 
       {/* Fixed Right-Edge Vertical Book Now Tab */}
-      {!isLoginPage && !isBookingPage && (
+      {!hideBookNow && (
         <Link
           to="/booking"
           aria-label="Book Now"

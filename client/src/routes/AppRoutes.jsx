@@ -1,4 +1,6 @@
+
 import { Routes, Route } from "react-router-dom";
+
 import Home from "../pages/Home";
 import About from "../pages/About";
 import Experiences from "../pages/Experiences";
@@ -22,7 +24,15 @@ export default function AppRoutes() {
       <Route path="/gallery" element={<Gallery />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="/login" element={<Login />} />
+
+      {/* Complete booking flow */}
       <Route path="/booking" element={<Booking />} />
+
+      {/* Password reset using the same Booking.jsx */}
+      <Route
+        path="/reset-password/:token"
+        element={<Booking />}
+      />
     </Routes>
   );
 }

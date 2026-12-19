@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 
 const customerSchema = new mongoose.Schema(
   {
+    // Customer basic details
     name: {
       type: String,
       required: true,
@@ -24,12 +25,14 @@ const customerSchema = new mongoose.Schema(
       default: "",
     },
 
+    // Password authentication
     password: {
       type: String,
       select: false,
       minlength: 8,
     },
 
+    // Google authentication
     googleId: {
       type: String,
       unique: true,
@@ -43,6 +46,7 @@ const customerSchema = new mongoose.Schema(
       default: [],
     },
 
+    // Customer account role
     role: {
       type: String,
       enum: ["customer"],
@@ -50,14 +54,27 @@ const customerSchema = new mongoose.Schema(
       immutable: true,
     },
 
+    // Account status
     isActive: {
       type: Boolean,
       default: true,
     },
 
+    // Last login information
     lastLoginAt: {
       type: Date,
       default: null,
+    },
+
+    // Forgot Password functionality
+    resetPasswordToken: {
+      type: String,
+      select: false,
+    },
+
+    resetPasswordExpires: {
+      type: Date,
+      select: false,
     },
   },
   {
@@ -65,4 +82,6 @@ const customerSchema = new mongoose.Schema(
   }
 );
 
-export default mongoose.model("Customer", customerSchema);
+const Customer = mongoose.model("Customer", customerSchema);
+
+export default Customer;
