@@ -20,6 +20,7 @@ import indoorGamesImg from '../assets/indoor-games.png';
 import weddingImg from '../assets/wedding.png';
 import diningImg from '../assets/dining.png';
 import boardroomImg from '../assets/boardroom.png';
+import ExploreAroundSection from '../pages/ExploreAroundSection';
 
 const NEARBY_ATTRACTIONS = [
   {
@@ -235,84 +236,11 @@ export default function About() {
         </div>
       </section>
 
-      {/* Section 4: Explore Around SRIPADA (Nearby Attractions) */}
-      <section className="py-20 md:py-24 px-[4.5%] max-[900px]:px-[5%] overflow-hidden">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.24em] text-[#b98b70] font-medium mb-2">
-                AROUND SRIPADA
-              </p>
-              <h2 className="font-serif text-3xl sm:text-4xl md:text-[42px] font-normal text-[#173e32] mb-2">
-                Explore around SRIPADA
-              </h2>
-              <p className="text-sm text-[#4c504b]">
-                Discover places of interest around Nellore during your visit.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3 self-start sm:self-end">
-              <button
-                type="button"
-                onClick={() => handleScrollAttractions('left')}
-                aria-label="Scroll attractions left"
-                className="h-10 w-10 rounded-full border border-[#173e32]/25 flex items-center justify-center text-[#173e32] hover:border-[#173e32] hover:bg-[#173e32]/5 transition-colors cursor-pointer"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => handleScrollAttractions('right')}
-                aria-label="Scroll attractions right"
-                className="h-10 w-10 rounded-full bg-[#173e32] text-white flex items-center justify-center hover:bg-[#123127] transition-colors cursor-pointer"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
-          <div
-            ref={carouselRef}
-            className="flex gap-6 overflow-x-auto pb-4 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {NEARBY_ATTRACTIONS.map((place) => (
-              <article
-                key={place.name}
-                className="w-[270px] sm:w-[310px] shrink-0 group"
-              >
-                <div className="w-full aspect-[4/3] rounded-md bg-[#173e32] flex flex-col items-center justify-center text-white/75 mb-4 px-4 text-center">
-                  <ImageIcon className="w-7 h-7 stroke-[1.5] mb-2 text-white/70" />
-                  <span className="text-xs tracking-wide">
-                    Photo — {place.name}
-                  </span>
-                </div>
-
-                <h3 className="font-serif text-2xl font-normal text-[#173e32] mb-1.5">
-                  {place.name}
-                </h3>
-
-                <p className="flex items-center gap-1.5 text-xs text-[#8C7A6B] mb-3">
-                  <MapPin className="w-3.5 h-3.5 text-[#b98b70] shrink-0" />
-                  <span>{place.distance}</span>
-                </p>
-
-                <a
-                  href={place.mapUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#173e32] hover:text-[#2b5e4e] transition-colors"
-                >
-                  <span>View location</span>
-                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-                </a>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Section 4: Explore Around SRIPADA */}
+      <ExploreAroundSection />
 
       {/* Section 5: Amenities Grid ("Everything for a well-spent day") */}
-      <section className="bg-[#eae2d3] py-20 md:py-24 px-[4.5%] max-[900px]:px-[5%]">
+      <section className="bg-[#eae2d3] pt-8 pb-20 md:pt-10 md:pb-24 px-[4.5%] max-[900px]:px-[5%]">
         <div className="max-w-6xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <p className="text-[10px] uppercase tracking-[0.24em] text-[#b98b70] font-medium mb-2">

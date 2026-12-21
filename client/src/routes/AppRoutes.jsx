@@ -9,6 +9,8 @@ import Gallery from "../pages/Gallery";
 import Contact from "../pages/Contact";
 import Login from "../pages/Login";
 import Booking from "../pages/Booking";
+import PrivacyPolicy from '../pages/PrivacyPolicy';
+import Terms from '../pages/Terms';
 
 export default function AppRoutes() {
   return (
@@ -23,6 +25,8 @@ export default function AppRoutes() {
       <Route path="/contact" element={<Contact />} />
       <Route path="/login" element={<Login />} />
       <Route path="/booking" element={<Booking />} />
+      <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+      <Route path="/terms" element={<Terms />} />
     </Routes>
   );
 }

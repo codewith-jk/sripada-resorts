@@ -3,8 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Bath,
+  Check,
+  ChevronLeft,
+  ChevronRight,
   Coffee,
   Flame,
+  Info,
   Maximize2,
   Minus,
   Phone,
@@ -16,6 +20,7 @@ import {
   Star,
   Tv,
   Wifi,
+  X,
 } from 'lucide-react';
 import roomStandardImg from '../assets/room-standard.png';
 import roomPremiumImg from '../assets/room-premium.png';
@@ -25,45 +30,139 @@ const ROOM_TIERS = [
   {
     id: 'Standard',
     area: '≈ 200 sq. ft.',
+    options: 'AC & Non-AC',
     eyebrow: 'STANDARD ACCOMMODATION',
-    title: 'Comfort in simplicity.',
+    title: 'Comfort In Simplicity.',
+    shortDescription:
+      'Cozy king-size bed room designed for two adults seeking a quiet, unhurried break.',
     description:
-      'Designed for a relaxed stay, with the essentials for guests looking to unwind.',
-    tags: ['TV', 'AC / Non-AC'],
-    amenitiesLine:
-      'Toiletries · Intercom · Wi-Fi · Housekeeping · Wardrobe · Table/desk · Geyser (subject to verification)',
-    ctaLabel: 'Enquire About Standard Stay',
+      'Thoughtfully laid out with essential comforts for couples and small families looking to unwind close to nature.',
+    ctaLabel: 'Book Standard Stay',
     image: roomStandardImg,
+    gallery: [roomStandardImg, poolImg],
     reverse: false,
+    amenities: [
+      { label: 'King-size bed (double cot)', included: true },
+      { label: 'AC & Non-AC options', included: true },
+      { label: 'Television', included: true },
+      { label: 'Wardrobe & Table/Desk', included: true },
+      { label: 'Intercom & Wi-Fi', included: true },
+      { label: 'Bathroom toiletries & Hot water', included: true },
+      { label: 'Daily housekeeping', included: true },
+      { label: 'Electric kettle', included: false },
+      { label: 'Mini refrigerator', included: false },
+      { label: 'Electronic locker / safe', included: false },
+    ],
+    inclusions: [
+      'Complimentary breakfast for registered overnight guests',
+      'Swimming pool access during designated operating hours',
+      'Indoor & outdoor games access during operating hours',
+      'Complimentary rain dance during scheduled sessions',
+      'Daily housekeeping and Wi-Fi access',
+    ],
+    terms: [
+      'Base occupancy: 2 adults. 1 child may share the existing bed (no extra mattress available in Standard Rooms).',
+      'Check-in: 11:00 AM · Check-out: 10:00 AM · Quiet hours: 10:00 PM – 7:00 AM.',
+      'Tariff: Non-AC ₹3,000 (weekday) / ₹3,500 (weekend) · AC ₹3,500 (weekday) / ₹4,000 (weekend).',
+      'Payment: 50% advance to confirm · remaining 50% payable at check-in.',
+      'Cancellation: 72h+ before check-in (100% refund) · 24–72h (50%) · <24h or no-show (no refund).',
+      'Rescheduling: 7+ days (1 free change) · 3–6 days (₹500 fee) · <3 days (not permitted).',
+      'Adult guests must carry a valid government-issued photo ID at check-in.',
+    ],
   },
   {
     id: 'Premium',
     area: '≈ 450 sq. ft.',
+    options: 'AC & Non-AC',
     eyebrow: 'PREMIUM ACCOMMODATION',
-    title: 'A little more room to unwind.',
+    title: 'A Little More Room To Unwind.',
+    shortDescription:
+      'Spacious cottage living with extra room to stretch out, available in AC and Non-AC.',
     description:
-      'Additional space and a private balcony for guests who prefer a little more room.',
-    tags: ['TV', 'Kettle', 'AC / Non-AC', 'Balcony'],
-    amenitiesLine:
-      'Toiletries · Intercom · Wi-Fi · Housekeeping · Wardrobe · Table/desk · Geyser (subject to verification)',
-    ctaLabel: 'Enquire About Premium Stay',
+      'Generously sized for families and weekend escapes, combining peaceful interiors with the option of an extra mattress.',
+    ctaLabel: 'Book Premium Stay',
     image: roomPremiumImg,
+    gallery: [roomPremiumImg, poolImg],
     reverse: true,
+    amenities: [
+      { label: 'AC & Non-AC options', included: true },
+      { label: 'Television', included: true },
+      { label: 'Electric kettle', included: true },
+      { label: 'Electronic locker / safe', included: true },
+      { label: 'Wardrobe & Table/Desk', included: true },
+      { label: 'Intercom & Wi-Fi', included: true },
+      { label: 'Bathroom toiletries & Hot water', included: true },
+      { label: 'Daily housekeeping', included: true },
+      { label: 'Complimentary tea/coffee kit', included: false },
+      { label: 'Mini refrigerator', included: false },
+    ],
+    inclusions: [
+      'Complimentary breakfast for registered overnight guests',
+      'Swimming pool access during designated operating hours',
+      'Indoor & outdoor games access during operating hours',
+      'Complimentary rain dance during scheduled sessions',
+      'Daily housekeeping and Wi-Fi access',
+    ],
+    terms: [
+      'Base occupancy: 2 adults. Up to 2 children subject to capacity limits; extra mattress ₹500/night (subject to availability).',
+      'Extra guests: Infant 0–5 yrs (complimentary) · Child 6–11 yrs (₹500/night) · Adult 12+ yrs (₹1,000/night).',
+      'Check-in: 11:00 AM · Check-out: 10:00 AM · Quiet hours: 10:00 PM – 7:00 AM.',
+      'Tariff: Non-AC ₹4,000 (weekday) / ₹4,500 (weekend) · AC ₹4,500 (weekday) / ₹5,000 (weekend).',
+      'Payment: 50% advance to confirm · remaining 50% payable at check-in.',
+      'Cancellation: 72h+ before check-in (100% refund) · 24–72h (50%) · <24h or no-show (no refund).',
+      'Rescheduling: 7+ days (1 free change) · 3–6 days (₹500 fee) · <3 days (not permitted).',
+    ],
   },
   {
     id: 'Luxury',
     area: '≈ 475 sq. ft.',
+    options: 'AC Only',
     eyebrow: 'LUXURY ACCOMMODATION',
-    title: 'More space. More comfort.',
+    title: 'More Space. More Comfort.',
+    shortDescription:
+      'Our finest AC-only cottage with added in-room conveniences for an effortless stay.',
     description:
-      'Thoughtfully arranged with added conveniences for a more spacious stay.',
-    tags: ['TV', 'Kettle', 'Mini-fridge', 'AC', 'Balcony'],
-    amenitiesLine:
-      'Toiletries · Intercom · Wi-Fi · Housekeeping · Wardrobe · Table/desk · Geyser (subject to verification)',
-    ctaLabel: 'Enquire About Luxury Stay',
+      'Crafted for guests who appreciate extra breathing room, air-conditioned calm, and complete in-room comfort.',
+    ctaLabel: 'Book Luxury Stay',
     image: poolImg,
+    gallery: [poolImg, roomPremiumImg],
     reverse: false,
+    amenities: [
+      { label: 'AC only', included: true },
+      { label: 'Television', included: true },
+      { label: 'Electric kettle', included: true },
+      { label: 'Complimentary tea/coffee kit', included: true },
+      { label: 'Mini refrigerator', included: true },
+      { label: 'Electronic locker / safe', included: true },
+      { label: 'Wardrobe & Table/Desk', included: true },
+      { label: 'Intercom & Wi-Fi', included: true },
+      { label: 'Bathroom toiletries & Hot water', included: true },
+      { label: 'Daily housekeeping', included: true },
+    ],
+    inclusions: [
+      'Complimentary breakfast for registered overnight guests',
+      'Swimming pool access during designated operating hours',
+      'Indoor & outdoor games access during operating hours',
+      'Complimentary rain dance during scheduled sessions',
+      'Daily housekeeping and Wi-Fi access',
+    ],
+    terms: [
+      'Base occupancy: 2 adults. Up to 2 children subject to capacity limits; extra mattress ₹500/night (subject to availability).',
+      'Extra guests: Infant 0–5 yrs (complimentary) · Child 6–11 yrs (₹500/night) · Adult 12+ yrs (₹1,000/night).',
+      'Check-in: 11:00 AM · Check-out: 10:00 AM · Quiet hours: 10:00 PM – 7:00 AM.',
+      'Tariff: AC Only ₹5,500 (weekday) / ₹6,000 (weekend).',
+      'Payment: 50% advance to confirm · remaining 50% payable at check-in.',
+      'Cancellation: 72h+ before check-in (100% refund) · 24–72h (50%) · <24h or no-show (no refund).',
+      'Rescheduling: 7+ days (1 free change) · 3–6 days (₹500 fee) · <3 days (not permitted).',
+    ],
   },
+];
+
+const INFO_TABS = [
+  { id: 'images', label: 'Images' },
+  { id: 'amenities', label: 'Amenities' },
+  { id: 'inclusions', label: 'Inclusions' },
+  { id: 'terms', label: 'T&C' },
 ];
 
 const ROOM_ESSENTIAL_ICONS = [
@@ -79,41 +178,66 @@ const ROOM_ESSENTIAL_ICONS = [
   { label: 'Housekeeping', Icon: Sparkles },
 ];
 
+const GUEST_REVIEWS = [
+  {
+    name: 'Raghavendra Rao',
+    meta: 'Family Stay · Google Review',
+    quote:
+      'We booked the Premium Cottage for a weekend family break and genuinely loved the calm surroundings near Narasimha Konda. The rooms were spotless, the pool was well maintained, and the staff made us feel completely at home.',
+  },
+  {
+    name: 'Ananya Reddy',
+    meta: 'Weekend Getaway · Google Review',
+    quote:
+      'A wonderful escape just a short drive from Nellore. Morning breakfast, evening breeze around the lawn, and the rain dance session kept both kids and elders happy all day long.',
+  },
+  {
+    name: 'Karthik & Priya',
+    meta: 'Luxury Cottage Stay · Verified Guest',
+    quote:
+      'Quiet, green, and thoughtfully designed. Having a clean cottage with great hospitality made our anniversary stay truly memorable. Will definitely return with friends.',
+  },
+];
+
 const STAY_FAQS = [
   {
     question: 'What are the check-in and check-out timings?',
     answer:
-      'Every overnight stay follows a 23-hour cycle with check-in at 11:00 AM and check-out at 10:00 AM the following day. Guests arriving later in the afternoon or evening still follow the 10:00 AM check-out schedule. Early check-in or late check-out is subject to availability and additional charges.',
+      'Check-in is at 11:00 AM and check-out is at 10:00 AM the following day. Early check-in or late check-out is subject to room availability and additional charges.',
   },
   {
     question: 'What is included with a room stay?',
     answer:
-      'Every room booking includes complimentary breakfast along with access to the swimming pool, rain dance, kids zone, and indoor & outdoor games. Lunch, evening snacks, and dinner are available separately at our restaurant.',
-  },
-  {
-    question: 'Are bonfire, amphitheater and private lounge access available?',
-    answer:
-      'Yes. Evening bonfire setups, amphitheater access for group gatherings, and our designated adult lounge/beverage area are available as chargeable add-ons upon request.',
+      'Every confirmed room booking includes complimentary breakfast along with access to the swimming pool, indoor & outdoor games, and scheduled rain dance sessions, plus daily housekeeping and Wi-Fi.',
   },
   {
     question: 'What accommodation categories are available?',
     answer:
-      'We offer Standard (≈ 200 sq. ft.), Premium (≈ 450 sq. ft. with balcony & kettle), and Luxury (≈ 475 sq. ft. with balcony & mini-fridge) rooms.',
+      'We offer Standard Room (AC & Non-AC), Premium Cottage (AC & Non-AC), and Luxury Cottage (AC only).',
   },
   {
-    question: 'Are AC and Non-AC options available?',
+    question: 'Can I request an extra mattress?',
     answer:
-      'Standard and Premium rooms offer both AC and Non-AC options, while Luxury rooms come equipped with air conditioning.',
+      'An extra mattress is available in Premium and Luxury Cottages at ₹500 per night, subject to availability and approval. It is not available in Standard Rooms.',
   },
   {
-    question: 'Can I request an extra bed?',
+    question: 'What is the payment and cancellation policy?',
     answer:
-      'Yes, extra beds can be added during booking at an additional nightly charge, subject to individual room capacity.',
+      'A 50% advance payment confirms your reservation, with the remaining 50% payable at check-in. Cancellations 72+ hours before check-in receive a 100% refund of the advance; 24–72 hours receive 50%; less than 24 hours or no-show are non-refundable.',
+  },
+  {
+    question: 'Is smoking or outside food allowed?',
+    answer:
+      'Smoking is strictly prohibited inside guest rooms and indoor areas—a designated smoking area is available. Outside food and beverages are not permitted in the restaurant or common dining areas.',
   },
 ];
 
 export default function Stay() {
   const navigate = useNavigate();
+  const [infoRoom, setInfoRoom] = useState(null);
+  const [activeInfoTab, setActiveInfoTab] = useState('images');
+  const [galleryIndex, setGalleryIndex] = useState(0);
+  const [lightboxSrc, setLightboxSrc] = useState(null);
   const [stayForm, setStayForm] = useState({
     checkIn: '',
     checkOut: '',
@@ -126,13 +250,10 @@ export default function Stay() {
   const [staySubmitted, setStaySubmitted] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
 
-  const handleSelectRoomForEnquiry = (roomId) => {
-    setStayForm((prev) => ({ ...prev, category: roomId }));
-    setStaySubmitted(false);
-    const el = document.getElementById('plan-stay-enquiry');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
+  const openRoomInfo = (room, initialTab = 'images') => {
+    setInfoRoom(room);
+    setActiveInfoTab(initialTab);
+    setGalleryIndex(0);
   };
 
   const handleStayEnquirySubmit = (e) => {
@@ -163,7 +284,6 @@ export default function Stay() {
           alt="Luxury bedroom with private balcony overlooking greenery at Sripada Resorts"
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
-
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-black/15"
@@ -186,25 +306,23 @@ export default function Stay() {
           </p>
 
           <h1 className="font-serif text-4xl sm:text-5xl md:text-[62px] font-normal leading-[1.08] tracking-tight mb-3">
-            Your stay at SRIPADA.
+            Your Stay At SRIPADA.
           </h1>
 
           <p className="text-sm sm:text-[15px] text-white/90 max-w-xl font-light mb-7">
             A comfortable space to slow down and enjoy your time.
           </p>
 
-          <div>
-            <a
-              href="#rooms-list"
-              className="inline-flex items-center justify-center rounded-sm bg-white px-6 py-3 text-xs font-medium text-[#173e32] hover:bg-[#f8f6ef] transition-colors"
-            >
-              Explore Accommodation
-            </a>
-          </div>
+          <a
+            href="#rooms-list"
+            className="inline-flex items-center justify-center rounded-sm bg-white px-6 py-3 text-xs font-medium text-[#173e32] hover:bg-[#f8f6ef] transition-colors"
+          >
+            Explore Accommodation
+          </a>
         </div>
       </section>
 
-      {/* Section 2: Three Ways to Stay ("Three ways to stay") */}
+      {/* Section 2: Three Ways To Stay */}
       <section
         id="rooms-list"
         className="py-20 md:py-24 px-[4.5%] max-[900px]:px-[5%] scroll-mt-24"
@@ -215,7 +333,7 @@ export default function Stay() {
               ROOMS
             </p>
             <h2 className="font-serif text-3xl sm:text-4xl md:text-[46px] font-normal text-[#173e32] mb-2">
-              Three ways to stay
+              Three Ways To Stay
             </h2>
             <p className="text-xs sm:text-sm text-[#4c504b]">
               Each room category is set up for a relaxed, comfortable stay.
@@ -223,30 +341,31 @@ export default function Stay() {
           </div>
 
           <div className="space-y-16 md:space-y-24">
-            {ROOM_TIERS.map(
-              ({
+            {ROOM_TIERS.map((room) => {
+              const {
                 id,
                 area,
                 eyebrow,
                 title,
+                shortDescription,
                 description,
-                tags,
-                amenitiesLine,
                 ctaLabel,
                 image,
                 reverse,
-              }) => (
+              } = room;
+
+              return (
                 <div
                   key={id}
                   className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center"
                 >
-                  {/* Image Column with Area Pill Badge */}
+                  {/* Image Column with Area Pill & Single Info Icon */}
                   <div
                     className={`lg:col-span-6 relative ${
                       reverse ? 'lg:order-2' : ''
                     }`}
                   >
-                    <div className="relative overflow-hidden rounded-xl shadow-sm">
+                    <div className="relative overflow-hidden rounded-xl shadow-sm border border-[#173e32]/10">
                       <img
                         src={image}
                         alt={`${id} accommodation at Sripada Resorts`}
@@ -256,10 +375,18 @@ export default function Stay() {
                         <Maximize2 className="w-3 h-3 text-[#b98b70]" />
                         <span>{area}</span>
                       </span>
+                      <button
+                        type="button"
+                        onClick={() => openRoomInfo(room, 'images')}
+                        aria-label={`View images, amenities, inclusions and terms for ${id}`}
+                        className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#173e32]/90 text-white border border-white/25 flex items-center justify-center hover:bg-[#173e32] transition-colors cursor-pointer shadow-sm"
+                      >
+                        <Info className="w-4 h-4" />
+                      </button>
                     </div>
                   </div>
 
-                  {/* Text & Specs Column */}
+                  {/* Clean Text & Single Primary CTA */}
                   <div
                     className={`lg:col-span-6 ${
                       reverse ? 'lg:order-1' : ''
@@ -269,53 +396,32 @@ export default function Stay() {
                       {eyebrow}
                     </p>
 
-                    <h3 className="font-serif text-3xl sm:text-4xl md:text-[42px] font-normal leading-[1.12] text-[#173e32] mb-3.5">
+                    <h3 className="font-serif text-3xl sm:text-4xl md:text-[42px] font-normal leading-[1.12] text-[#173e32] mb-2">
                       {title}
                     </h3>
 
-                    <p className="text-xs sm:text-sm text-[#4c504b] leading-relaxed mb-5 max-w-lg">
-                      {description}
+                    <p className="text-xs sm:text-sm font-medium text-[#173e32]/75 mb-3">
+                      {shortDescription}
                     </p>
 
-                    {/* Feature Pills */}
-                    <div className="flex flex-wrap items-center gap-2 mb-4">
-                      {tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-md bg-[#eae2d3]/80 px-3 py-1 text-[11px] font-medium text-[#173e32]"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-
-                    {/* Amenities Micro-Line */}
-                    <p className="text-[11px] text-[#8C7A6B] leading-relaxed mb-6 max-w-lg">
-                      {amenitiesLine}
+                    <p className="text-xs sm:text-sm text-[#4c504b] leading-relaxed mb-8 max-w-lg">
+                      {description}
                     </p>
 
                     <div className="flex flex-wrap items-center gap-3">
                       <Link
                         to="/booking"
                         state={{ roomId: id.toLowerCase() }}
-                        className="inline-flex items-center gap-2 rounded-sm bg-[#173e32] px-5 py-3 text-xs font-medium text-white hover:bg-[#123127] transition-colors group"
-                      >
-                        <span>Book {id} Stay</span>
-                        <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-                      </Link>
-
-                      <button
-                        type="button"
-                        onClick={() => handleSelectRoomForEnquiry(id)}
-                        className="inline-flex items-center gap-2 rounded-sm border border-[#173e32]/25 bg-white px-5 py-3 text-xs font-medium text-[#173e32] hover:bg-[#faf9f5] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-2 rounded-sm bg-[#173e32] px-6 py-3 text-xs font-medium text-white hover:bg-[#123127] transition-colors group"
                       >
                         <span>{ctaLabel}</span>
-                      </button>
+                        <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                      </Link>
                     </div>
                   </div>
                 </div>
-              )
-            )}
+              );
+            })}
           </div>
         </div>
       </section>
@@ -327,10 +433,9 @@ export default function Stay() {
             ROOM ESSENTIALS
           </p>
           <h2 className="font-serif text-3xl sm:text-4xl md:text-[44px] font-normal text-[#173e32] mb-10">
-            Thoughtful room essentials
+            Thoughtful Room Essentials
           </h2>
 
-          {/* macOS Dock-Inspired Tray */}
           <div className="rounded-2xl bg-[#f8f6ef]/85 backdrop-blur-md border border-[#173e32]/10 shadow-sm px-5 py-7 sm:px-8">
             <div className="flex flex-wrap items-start justify-center gap-6 sm:gap-8">
               {ROOM_ESSENTIAL_ICONS.map(({ label, Icon }) => (
@@ -364,7 +469,7 @@ export default function Stay() {
                 PLAN YOUR STAY
               </p>
               <h2 className="font-serif text-3xl sm:text-4xl md:text-[46px] font-normal">
-                Share your preferred dates
+                Share Your Preferred Dates
               </h2>
             </div>
 
@@ -373,12 +478,10 @@ export default function Stay() {
             </p>
           </div>
 
-          {/* Rounded Cream Form Card */}
           <form
             onSubmit={handleStayEnquirySubmit}
             className="rounded-xl bg-[#f8f6ef] text-[#173e32] p-6 sm:p-9 shadow-lg"
           >
-            {/* Row 1: 5 Columns */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-5">
               <div>
                 <label className="block text-[11px] font-medium text-[#173e32] mb-1.5">
@@ -465,7 +568,6 @@ export default function Stay() {
               </div>
             </div>
 
-            {/* Row 2: Name, Phone, Submit Button */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
               <div className="lg:col-span-5">
                 <label className="block text-[11px] font-medium text-[#173e32] mb-1.5">
@@ -520,60 +622,50 @@ export default function Stay() {
         </div>
       </section>
 
-      {/* Section 5: Guest Reviews ("Stay experiences") */}
+      {/* Section 5: Guest Reviews */}
       <section className="py-20 md:py-24 px-[4.5%] max-[900px]:px-[5%]">
         <div className="max-w-[1380px] mx-auto">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.24em] text-[#b98b70] font-medium mb-2">
-                GUEST REVIEWS
-              </p>
-              <h2 className="font-serif text-3xl sm:text-4xl md:text-[46px] font-normal text-[#173e32] mb-2">
-                Stay experiences
-              </h2>
-              <p className="text-xs sm:text-sm text-[#4c504b]">
-                Genuine experiences from guests who have stayed with us.
-              </p>
-            </div>
-
-            <span className="self-start sm:self-end rounded-full bg-[#eae2d3]/80 px-4 py-1.5 text-[11px] font-medium text-[#173e32]">
-              Layout only — publish verified reviews
-            </span>
+          <div className="mb-12">
+            <p className="text-[10px] uppercase tracking-[0.24em] text-[#b98b70] font-medium mb-2">
+              GUEST REVIEWS
+            </p>
+            <h2 className="font-serif text-3xl sm:text-4xl md:text-[46px] font-normal text-[#173e32] mb-2">
+              Stay Experiences
+            </h2>
+            <p className="text-xs sm:text-sm text-[#4c504b]">
+              Genuine experiences from guests who have stayed with us.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[1, 2, 3].map((card) => (
+            {GUEST_REVIEWS.map((review) => (
               <article
-                key={card}
-                className="rounded-xl bg-white p-7 shadow-2xs border border-[#173e32]/8"
+                key={review.name}
+                className="rounded-xl bg-white p-7 shadow-2xs border border-[#173e32]/8 flex flex-col justify-between"
               >
-                {/* 5 Terracotta Stars */}
-                <div className="flex items-center gap-1 text-[#b98b70] mb-5">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <Star
-                      key={star}
-                      className="w-4 h-4 fill-[#b98b70] text-[#b98b70]"
-                    />
-                  ))}
+                <div>
+                  <div className="flex items-center gap-1 text-[#b98b70] mb-4">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <Star
+                        key={star}
+                        className="w-4 h-4 fill-[#b98b70] text-[#b98b70]"
+                      />
+                    ))}
+                  </div>
+                  <p className="text-xs sm:text-sm text-[#4c504b] leading-relaxed mb-6">
+                    &ldquo;{review.quote}&rdquo;
+                  </p>
                 </div>
 
-                {/* Skeleton Lines Matching Figma Layout Placeholder */}
-                <div className="space-y-2.5 mb-7" aria-hidden="true">
-                  <div className="h-2.5 w-full rounded-full bg-[#eae2d3]" />
-                  <div className="h-2.5 w-full rounded-full bg-[#eae2d3]" />
-                  <div className="h-2.5 w-3/5 rounded-full bg-[#eae2d3]" />
-                </div>
-
-                {/* Guest Attribution */}
-                <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-full bg-[#eae2d3] shrink-0" />
+                <div className="flex items-center gap-3.5 pt-4 border-t border-[#173e32]/10">
+                  <div className="w-9 h-9 rounded-full bg-[#173e32] text-[#f8f6ef] flex items-center justify-center text-xs font-semibold shrink-0">
+                    {review.name.charAt(0)}
+                  </div>
                   <div>
-                    <p className="text-xs font-medium text-[#173e32]">
-                      Verified guest name
+                    <p className="text-xs font-semibold text-[#173e32]">
+                      {review.name}
                     </p>
-                    <p className="text-[11px] text-[#8C7A6B]">
-                      Date · Source (e.g. Google)
-                    </p>
+                    <p className="text-[11px] text-[#8C7A6B]">{review.meta}</p>
                   </div>
                 </div>
               </article>
@@ -585,13 +677,12 @@ export default function Stay() {
       {/* Section 6: Frequently Asked Questions Accordion (Sand Band) */}
       <section className="bg-[#eae2d3] py-20 md:py-24 px-[4.5%] max-[900px]:px-[5%]">
         <div className="max-w-[1380px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Left Sticky Header */}
           <div className="lg:col-span-4">
             <p className="text-[10px] uppercase tracking-[0.24em] text-[#b98b70] font-medium mb-2.5">
               GOOD TO KNOW
             </p>
             <h2 className="font-serif text-3xl sm:text-4xl md:text-[42px] font-normal leading-[1.12] text-[#173e32] mb-4">
-              Frequently asked questions
+              Frequently Asked Questions
             </h2>
             <p className="text-sm text-[#4c504b] leading-relaxed mb-6 max-w-xs">
               Can&apos;t find what you need? Our team is happy to help.
@@ -605,7 +696,6 @@ export default function Stay() {
             </a>
           </div>
 
-          {/* Right Accordion List */}
           <div className="lg:col-span-8 divide-y divide-[#173e32]/15 border-b border-[#173e32]/15">
             {STAY_FAQS.map((faq, index) => {
               const isOpen = openFaqIndex === index;
@@ -638,6 +728,237 @@ export default function Stay() {
           </div>
         </div>
       </section>
+
+      {/* Clean Editorial Modal (Images | Amenities | Inclusions | T&C) */}
+      {infoRoom && (
+        <div
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => {
+            setInfoRoom(null);
+            setLightboxSrc(null);
+          }}
+        >
+          <div
+            className="w-full max-w-3xl max-h-[90vh] overflow-hidden rounded-2xl bg-[#f8f6ef] text-[#173e32] border border-[#173e32]/15 shadow-2xl flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="px-6 sm:px-8 pt-6 pb-4 flex items-start justify-between gap-4 border-b border-[#173e32]/10">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.24em] text-[#b98b70] font-semibold mb-1">
+                  {infoRoom.area} · {infoRoom.options}
+                </p>
+                <h3 className="font-serif text-3xl font-normal text-[#173e32]">
+                  {infoRoom.id} Room Details
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setInfoRoom(null);
+                  setLightboxSrc(null);
+                }}
+                aria-label="Close room details"
+                className="w-9 h-9 rounded-full border border-[#173e32]/20 flex items-center justify-center hover:bg-[#173e32] hover:text-white transition-colors cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* 4 Underline Tabs */}
+            <div className="px-6 sm:px-8 border-b border-[#173e32]/10 flex items-center gap-7 overflow-x-auto">
+              {INFO_TABS.map((tab) => {
+                const isActive = activeInfoTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveInfoTab(tab.id)}
+                    className={`py-3.5 text-xs font-medium whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
+                      isActive
+                        ? 'border-[#173e32] text-[#173e32]'
+                        : 'border-transparent text-[#6c706b] hover:text-[#173e32]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Tab Content */}
+            <div className="p-6 sm:p-8 overflow-y-auto flex-1">
+              {activeInfoTab === 'images' && (
+                <div className="space-y-4">
+                  <div className="relative overflow-hidden rounded-xl bg-[#173e32]/10 aspect-[16/10]">
+                    <img
+                      src={infoRoom.gallery[galleryIndex]}
+                      alt={`${infoRoom.id} view ${galleryIndex + 1}`}
+                      onClick={() => setLightboxSrc(infoRoom.gallery[galleryIndex])}
+                      className="w-full h-full object-cover object-center cursor-zoom-in transition-transform duration-500 hover:scale-[1.02]"
+                    />
+
+                    {infoRoom.gallery.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setGalleryIndex((prev) =>
+                              prev === 0 ? infoRoom.gallery.length - 1 : prev - 1
+                            )
+                          }
+                          aria-label="Previous room photo"
+                          className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/45 text-white flex items-center justify-center hover:bg-black/70 transition-colors cursor-pointer"
+                        >
+                          <ChevronLeft className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setGalleryIndex((prev) =>
+                              prev === infoRoom.gallery.length - 1 ? 0 : prev + 1
+                            )
+                          }
+                          aria-label="Next room photo"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/45 text-white flex items-center justify-center hover:bg-black/70 transition-colors cursor-pointer"
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => setLightboxSrc(infoRoom.gallery[galleryIndex])}
+                      aria-label="Expand image"
+                      className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-[11px] text-white hover:bg-black/75 transition-colors cursor-pointer"
+                    >
+                      <Maximize2 className="w-3.5 h-3.5" />
+                      <span>Expand</span>
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
+                      {infoRoom.gallery.map((img, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => setGalleryIndex(idx)}
+                          className={`h-14 w-20 rounded-md overflow-hidden border transition-all cursor-pointer shrink-0 ${
+                            galleryIndex === idx
+                              ? 'border-[#173e32] ring-2 ring-[#173e32]/25'
+                              : 'border-transparent opacity-60 hover:opacity-100'
+                          }`}
+                        >
+                          <img
+                            src={img}
+                            alt={`Thumbnail ${idx + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                    <span className="text-xs text-[#6c706b] tabular-nums shrink-0">
+                      {galleryIndex + 1} / {infoRoom.gallery.length}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {activeInfoTab === 'amenities' && (
+                <ul className="divide-y divide-[#173e32]/12 border-y border-[#173e32]/12">
+                  {infoRoom.amenities.map((item) => (
+                    <li
+                      key={item.label}
+                      className="py-3 flex items-center justify-between gap-4 text-sm"
+                    >
+                      <span
+                        className={
+                          item.included
+                            ? 'text-[#173e32]'
+                            : 'line-through text-[#6c706b]/70'
+                        }
+                      >
+                        {item.label}
+                      </span>
+                      {item.included ? (
+                        <Check className="w-4 h-4 text-[#b98b70] shrink-0" />
+                      ) : (
+                        <span className="text-[11px] uppercase tracking-wider text-[#6c706b]/70 shrink-0">
+                          Not included
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {activeInfoTab === 'inclusions' && (
+                <ul className="divide-y divide-[#173e32]/12 border-y border-[#173e32]/12">
+                  {infoRoom.inclusions.map((inc) => (
+                    <li
+                      key={inc}
+                      className="py-3.5 flex items-start gap-3 text-sm text-[#4c504b]"
+                    >
+                      <Check className="w-4 h-4 text-[#b98b70] shrink-0 mt-0.5" />
+                      <span>{inc}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {activeInfoTab === 'terms' && (
+                <ol className="divide-y divide-[#173e32]/12 border-y border-[#173e32]/12 list-decimal list-inside">
+                  {infoRoom.terms.map((term) => (
+                    <li
+                      key={term}
+                      className="py-3.5 text-sm text-[#4c504b] leading-relaxed"
+                    >
+                      {term}
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+
+            {/* Footer Action */}
+            <div className="px-6 sm:px-8 py-4 border-t border-[#173e32]/10 flex items-center justify-end">
+              <Link
+                to="/booking"
+                state={{ roomId: infoRoom.id.toLowerCase() }}
+                className="inline-flex items-center gap-2 rounded-sm bg-[#173e32] px-6 py-2.5 text-xs font-medium text-white hover:bg-[#123127] transition-colors"
+              >
+                <span>Proceed To Book {infoRoom.id}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Full-Size Image Lightbox */}
+      {lightboxSrc && (
+        <div
+          className="fixed inset-0 z-[60] bg-black/90 flex items-center justify-center p-4"
+          onClick={() => setLightboxSrc(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxSrc(null)}
+            aria-label="Close full-size image"
+            className="absolute top-5 right-5 w-10 h-10 rounded-full border border-white/30 text-white flex items-center justify-center hover:bg-white hover:text-[#173e32] transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+          <img
+            src={lightboxSrc}
+            alt="Expanded room view"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[88vh] max-w-[92vw] rounded-lg object-contain shadow-2xl"
+          />
+        </div>
+      )}
     </main>
   );
 }

@@ -22,6 +22,14 @@ body {
   color: #173e32;
 }
 
+@layer base {
+  h1,
+  h2,
+  h3 {
+    text-transform: capitalize;
+  }
+}
+
 /* Theme Fonts & Animations */
 @theme {
   --font-serif: "Cormorant Garamond", Georgia, serif;
