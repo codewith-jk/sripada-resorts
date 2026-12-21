@@ -7,6 +7,10 @@ import poolImg from '../assets/pool.png';
 import { getRooms, getRoomAvailability } from '../services/roomService';
 import { GoogleLogin } from '@react-oauth/google';
 import { customerSignup, customerLogin, customerGoogleLogin, getCurrentCustomer, updateCustomerProfile, customerLogout, forgotPassword, resetPassword } from '../services/authService';
+import {
+  createPaymentOrder,
+  verifyPayment,
+} from "../services/paymentService";
 
 const UPI_APPS = ['Google Pay', 'PhonePe', 'Paytm', 'BHIM'];
 
@@ -37,16 +41,22 @@ const TAX_RATE = 0.06;
 const EXTRA_CHILD_RATE = 500;
 const MATTRESS_RATE = 500;
 
+
 const makeSelection = (room, uid, checkIn, checkOut) => ({
   uid,
+  databaseId: room.databaseId,
   category: room.id,
+  name: room.name,
   checkIn,
   checkOut,
-  acType: room.acOptions.includes('AC') ? 'AC' : (room.acOptions[0] || 'AC'),
+  acType: room.acOptions.includes("AC")
+    ? "AC"
+    : (room.acOptions[0] || "AC"),
   adults: 2,
   children: 1,
   extraMattress: false,
 });
+
 
 const formatCurrency = (amount) => `₹${Number(amount || 0).toLocaleString('en-IN')}`;
 const formatDate = (value, fallback = '—') => {
@@ -101,6 +111,17 @@ function validateOccupancy(selection) {
   if (extraAdults > 1 || extraChildren > 1) return 'Only one additional adult or one additional child is allowed.';
   return '';
 }
+
+const loadRazorpayScript = () =>
+  new Promise((resolve) => {
+    if (window.Razorpay) return resolve(true);
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.onload = () => resolve(Boolean(window.Razorpay));
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
 
 function ResetPasswordView({ token }) {
   const navigate = useNavigate();
@@ -208,6 +229,8 @@ export default function Booking() {
   const [selectedUpiApp, setSelectedUpiApp] = useState(savedDraft?.selectedUpiApp || 'Google Pay');
   const [agreedTerms, setAgreedTerms] = useState(savedDraft?.agreedTerms || false);
   const [paymentNotice, setPaymentNotice] = useState('');
+  const [paymentLoading, setPaymentLoading] = useState(false);
+  const [paymentComplete, setPaymentComplete] = useState(false);
   const [addOns, setAddOns] = useState(savedDraft?.addOns || []);
   const [showBookingInfo, setShowBookingInfo] = useState(false);
   const [infoCategory, setInfoCategory] = useState('all');
@@ -508,11 +531,158 @@ export default function Booking() {
     }
   };
 
-  const handlePaymentSubmit = (event) => {
+  const handlePaymentSubmit = async (event) => {
     event.preventDefault();
-    if (!agreedTerms) return setStep2Error('Please agree to the booking terms and cancellation policy.');
     setStep2Error('');
-    setPaymentNotice('Payment gateway is not connected yet. No payment has been processed and no booking has been confirmed. Please contact the resort to complete your reservation.');
+    setPaymentNotice('');
+
+    if (!customer) {
+      setStep2Error('Please sign in to your customer account before making a payment.');
+      setStep(2);
+      return;
+    }
+    if (!agreedTerms) {
+      setStep2Error('Please agree to the booking terms and cancellation policy.');
+      return;
+    }
+    if (!selections.length) {
+      setStep2Error('Please select at least one room before payment.');
+      setStep(1);
+      return;
+    }
+    if (paymentComplete || paymentLoading) return;
+
+    const invalidRoom = roomCalculations.find(({ selection, room, pricing, occupancyError }) =>
+      !selection.databaseId || !room || room.status !== 'operational' ||
+      !pricing.validTariff || pricing.subtotal <= 0 || Boolean(occupancyError)
+    );
+    if (invalidRoom) {
+      setStep2Error('One or more selected rooms are no longer valid. Please go back, review your room selection and try again.');
+      return;
+    }
+
+    if (
+      !guest.fullName.trim() ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guest.email.trim()) ||
+      !/^[+\d][\d\s()-]{7,18}$/.test(guest.mobile.trim())
+    ) {
+      setStep2Error('Please go back and enter valid primary guest details.');
+      return;
+    }
+
+    setPaymentLoading(true);
+    try {
+      const scriptLoaded = await loadRazorpayScript();
+      if (!scriptLoaded) {
+        throw new Error('Unable to load the secure payment gateway. Please check your internet connection and try again.');
+      }
+
+      const bookingPayload = {
+        rooms: selections.map((selection) => ({
+          databaseId: selection.databaseId,
+          category: selection.category,
+          roomName: selection.name,
+          checkIn: selection.checkIn,
+          checkOut: selection.checkOut,
+          acType: selection.acType,
+          adults: Number(selection.adults),
+          children: Number(selection.children),
+          extraMattress: Boolean(selection.extraMattress),
+        })),
+        guest: {
+          fullName: guest.fullName.trim(),
+          email: guest.email.trim().toLowerCase(),
+          mobile: guest.mobile.trim(),
+          arrivalTime: guest.arrivalTime || '',
+          specialRequests: guest.specialRequests || '',
+        },
+        paymentPlan,
+        paymentMethod,
+      };
+
+      const orderResponse = await createPaymentOrder(bookingPayload);
+      const order = orderResponse?.data || orderResponse;
+      if (!order?.orderId || !order?.keyId || !order?.amount) {
+        throw new Error(order?.message || 'The server did not return valid payment order details.');
+      }
+
+      const checkoutOptions = {
+        key: order.keyId,
+        amount: order.amount,
+        currency: order.currency || 'INR',
+        name: 'Sripada Resorts',
+        description: `Room booking${order.bookingNumber ? ` · ${order.bookingNumber}` : ''}`,
+        order_id: order.orderId,
+        prefill: {
+          name: guest.fullName.trim(),
+          email: guest.email.trim(),
+          contact: guest.mobile.trim(),
+        },
+        notes: {
+          bookingId: order.bookingId || '',
+          bookingNumber: order.bookingNumber || '',
+          paymentPlan,
+          paymentMethod,
+          upiApp: paymentMethod === 'upi' ? selectedUpiApp : '',
+        },
+        theme: { color: '#173e32' },
+        modal: {
+          confirm_close: true,
+          ondismiss: () => {
+            setPaymentLoading(false);
+            setPaymentNotice('Payment window was closed. No payment confirmation was received. You can try again.');
+          },
+        },
+        handler: async (razorpayResponse) => {
+          try {
+            const verificationResponse = await verifyPayment({
+              bookingId: order.bookingId,
+              razorpay_order_id: razorpayResponse.razorpay_order_id,
+              razorpay_payment_id: razorpayResponse.razorpay_payment_id,
+              razorpay_signature: razorpayResponse.razorpay_signature,
+            });
+            const verification = verificationResponse?.data || verificationResponse;
+            if (verification?.success === false) {
+              throw new Error(verification?.message || 'Payment verification failed.');
+            }
+
+            setPaymentComplete(true);
+            setPaymentNotice(
+              `Payment verified successfully. Your booking ${verification?.booking?.bookingNumber || order.bookingNumber || ''} is confirmed. Please save your payment confirmation for your records.`
+            );
+            localStorage.removeItem(BOOKING_DRAFT_KEY);
+          } catch (verificationError) {
+            console.error('Razorpay payment verification error:', verificationError);
+            setPaymentNotice(
+              verificationError.response?.data?.message ||
+              verificationError.message ||
+              'Payment was received by the gateway, but verification is not complete. Please contact the resort with your payment ID.'
+            );
+          } finally {
+            setPaymentLoading(false);
+          }
+        },
+      };
+
+      const razorpayCheckout = new window.Razorpay(checkoutOptions);
+      razorpayCheckout.on('payment.failed', (failure) => {
+        console.error('Razorpay payment failed:', failure);
+        setPaymentLoading(false);
+        setPaymentNotice(
+          failure?.error?.description ||
+          'Payment could not be completed. Please try another payment method or try again.'
+        );
+      });
+      razorpayCheckout.open();
+    } catch (error) {
+      console.error('Unable to start Razorpay checkout:', error);
+      setPaymentLoading(false);
+      setPaymentNotice(
+        error.response?.data?.message ||
+        error.message ||
+        'Unable to start payment. Please try again.'
+      );
+    }
   };
 
   const roomOptionsForAdd = roomOptions.map((room) => ({ ...room, remaining: room.vacantRooms === null ? 0 : Math.max(0, room.vacantRooms - (selectedCounts[room.id] || 0)) }));
@@ -717,7 +887,7 @@ export default function Booking() {
         </form>
       </section>}
 
-      {step === 4 && <section className="py-10 md:py-14 px-[4.5%]"><form onSubmit={handlePaymentSubmit} className="max-w-[1380px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"><div className="lg:col-span-8 space-y-6"><div className="rounded-xl bg-white p-6 sm:p-8 border border-[#173e32]/10"><h2 className="font-sans text-2xl mb-5">Payment amount</h2><div className="grid sm:grid-cols-2 gap-4"><button type="button" onClick={() => setPaymentPlan('full')} className={`text-left rounded-xl p-5 border ${paymentPlan === 'full' ? 'border-[#173e32] bg-[#faf9f5]' : 'border-[#173e32]/15'}`}><span className="text-xs font-semibold">Pay full amount</span><p className="font-sans text-xl mt-2">{formatCurrency(total)}</p></button><button type="button" onClick={() => setPaymentPlan('advance')} className={`text-left rounded-xl p-5 border ${paymentPlan === 'advance' ? 'border-[#173e32] bg-[#faf9f5]' : 'border-[#173e32]/15'}`}><span className="text-xs font-semibold">Pay advance (50%)</span><p className="font-sans text-xl mt-2">{formatCurrency(advance)}</p><p className="text-[11px] text-[#6c706b]">Balance {formatCurrency(balance)} payable at check-in</p></button></div></div><div className="rounded-xl bg-white p-6 sm:p-8 border border-[#173e32]/10"><h2 className="font-sans text-2xl mb-5">Payment method</h2><div className="space-y-3">{[['upi', 'UPI', 'Google Pay, PhonePe, Paytm and BHIM'], ['card', 'Credit / Debit card', 'Visa, Mastercard and RuPay'], ['netbanking', 'Net banking', 'All major Indian banks'], ['wallet', 'Wallets', 'Supported digital wallets']].map(([id, title, subtitle]) => <button type="button" key={id} onClick={() => setPaymentMethod(id)} className={`w-full flex items-center justify-between text-left rounded-lg border p-4 ${paymentMethod === id ? 'border-[#173e32] bg-[#faf9f5]' : 'border-[#173e32]/15'}`}><span><strong className="block text-xs">{title}</strong><small className="text-[10px] text-[#6c706b]">{subtitle}</small></span><span className={`w-4 h-4 rounded-full border ${paymentMethod === id ? 'bg-[#173e32] border-[#173e32]' : 'border-[#173e32]/30'}`} /></button>)}</div>{paymentMethod === 'upi' && <div className="mt-4 flex flex-wrap gap-2">{UPI_APPS.map((app) => <button type="button" key={app} onClick={() => setSelectedUpiApp(app)} className={`rounded-md border px-3 py-2 text-xs ${selectedUpiApp === app ? 'border-[#173e32] bg-[#eae2d3]' : 'border-[#173e32]/15'}`}>{app}</button>)}</div>}</div><div className="rounded-xl bg-white p-6 sm:p-8 border border-[#173e32]/10"><h2 className="font-sans text-2xl mb-4">Before you pay</h2><p className="text-xs text-[#6c706b] leading-relaxed mb-4">72+ hours before check-in: 100% advance refund. From 24 to under 72 hours: 50% refund. Under 24 hours or no-show: no refund.</p><label className="flex gap-2 text-xs"><input type="checkbox" checked={agreedTerms} onChange={(e) => setAgreedTerms(e.target.checked)} className="accent-[#173e32]" />I agree to the booking terms and cancellation policy.</label></div><div className="flex justify-between"><button type="button" onClick={() => { setStep(3); setPaymentNotice(''); }} className="text-xs underline">← Back to guest details</button></div>{step2Error && <p className="text-xs text-red-700">{step2Error}</p>}{paymentNotice && <p className="rounded-md bg-amber-50 border border-amber-200 p-4 text-xs text-amber-900">{paymentNotice}</p>}</div><aside className="lg:col-span-4 lg:sticky lg:top-28 rounded-xl bg-white p-6 border border-[#173e32]/10"><h3 className="font-sans text-2xl mb-4">Payment summary</h3><div className="space-y-3 border-y py-4">{[...roomCalculations].reverse().map(({ selection, room, pricing }) => <div key={selection.uid} className="flex justify-between gap-3 text-xs"><span>{room?.name} · {selection.acType}<small className="block mt-1 text-[#6c706b]">{formatDate(selection.checkIn)} – {formatDate(selection.checkOut)}</small></span><strong>{formatCurrency(pricing.subtotal)}</strong></div>)}</div><div className="flex justify-between text-xs py-3"><span>Total including provisional 6% tax</span><strong>{formatCurrency(total)}</strong></div><div className="flex justify-between items-baseline border-t pt-4"><span className="text-xs">Pay now</span><strong className="text-2xl font-semibold tracking-tight">{formatCurrency(payableNow)}</strong></div><p className="text-[10px] text-[#8C7A6B] mt-2">{paymentPlan === 'advance' ? `Balance ${formatCurrency(balance)} at check-in` : 'Full amount selected'}</p><button type="submit" className="mt-5 w-full rounded-md bg-[#173e32] text-white py-3 text-xs">Continue securely</button><p className="mt-3 text-[10px] text-center text-[#8C7A6B]"><ShieldCheck className="inline w-3 h-3 mr-1" />Payment gateway integration pending</p></aside></form></section>}
+      {step === 4 && <section className="py-10 md:py-14 px-[4.5%]"><form onSubmit={handlePaymentSubmit} className="max-w-[1380px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"><div className="lg:col-span-8 space-y-6"><div className="rounded-xl bg-white p-6 sm:p-8 border border-[#173e32]/10"><h2 className="font-sans text-2xl mb-5">Payment amount</h2><div className="grid sm:grid-cols-2 gap-4"><button type="button" onClick={() => setPaymentPlan('full')} className={`text-left rounded-xl p-5 border ${paymentPlan === 'full' ? 'border-[#173e32] bg-[#faf9f5]' : 'border-[#173e32]/15'}`}><span className="text-xs font-semibold">Pay full amount</span><p className="font-sans text-xl mt-2">{formatCurrency(total)}</p></button><button type="button" onClick={() => setPaymentPlan('advance')} className={`text-left rounded-xl p-5 border ${paymentPlan === 'advance' ? 'border-[#173e32] bg-[#faf9f5]' : 'border-[#173e32]/15'}`}><span className="text-xs font-semibold">Pay advance (50%)</span><p className="font-sans text-xl mt-2">{formatCurrency(advance)}</p><p className="text-[11px] text-[#6c706b]">Balance {formatCurrency(balance)} payable at check-in</p></button></div></div><div className="rounded-xl bg-white p-6 sm:p-8 border border-[#173e32]/10"><h2 className="font-sans text-2xl mb-5">Payment method</h2><div className="space-y-3">{[['upi', 'UPI', 'Google Pay, PhonePe, Paytm and BHIM'], ['card', 'Credit / Debit card', 'Visa, Mastercard and RuPay'], ['netbanking', 'Net banking', 'All major Indian banks'], ['wallet', 'Wallets', 'Supported digital wallets']].map(([id, title, subtitle]) => <button type="button" key={id} onClick={() => setPaymentMethod(id)} className={`w-full flex items-center justify-between text-left rounded-lg border p-4 ${paymentMethod === id ? 'border-[#173e32] bg-[#faf9f5]' : 'border-[#173e32]/15'}`}><span><strong className="block text-xs">{title}</strong><small className="text-[10px] text-[#6c706b]">{subtitle}</small></span><span className={`w-4 h-4 rounded-full border ${paymentMethod === id ? 'bg-[#173e32] border-[#173e32]' : 'border-[#173e32]/30'}`} /></button>)}</div>{paymentMethod === 'upi' && <div className="mt-4 flex flex-wrap gap-2">{UPI_APPS.map((app) => <button type="button" key={app} onClick={() => setSelectedUpiApp(app)} className={`rounded-md border px-3 py-2 text-xs ${selectedUpiApp === app ? 'border-[#173e32] bg-[#eae2d3]' : 'border-[#173e32]/15'}`}>{app}</button>)}</div>}</div><div className="rounded-xl bg-white p-6 sm:p-8 border border-[#173e32]/10"><h2 className="font-sans text-2xl mb-4">Before you pay</h2><p className="text-xs text-[#6c706b] leading-relaxed mb-4">72+ hours before check-in: 100% advance refund. From 24 to under 72 hours: 50% refund. Under 24 hours or no-show: no refund.</p><label className="flex gap-2 text-xs"><input type="checkbox" checked={agreedTerms} onChange={(e) => setAgreedTerms(e.target.checked)} className="accent-[#173e32]" />I agree to the booking terms and cancellation policy.</label></div><div className="flex justify-between"><button type="button" onClick={() => { setStep(3); setPaymentNotice(''); }} className="text-xs underline">← Back to guest details</button></div>{step2Error && <p className="text-xs text-red-700">{step2Error}</p>}{paymentNotice && <p className="rounded-md bg-amber-50 border border-amber-200 p-4 text-xs text-amber-900">{paymentNotice}</p>}</div><aside className="lg:col-span-4 lg:sticky lg:top-28 rounded-xl bg-white p-6 border border-[#173e32]/10"><h3 className="font-sans text-2xl mb-4">Payment summary</h3><div className="space-y-3 border-y py-4">{[...roomCalculations].reverse().map(({ selection, room, pricing }) => <div key={selection.uid} className="flex justify-between gap-3 text-xs"><span>{room?.name} · {selection.acType}<small className="block mt-1 text-[#6c706b]">{formatDate(selection.checkIn)} – {formatDate(selection.checkOut)}</small></span><strong>{formatCurrency(pricing.subtotal)}</strong></div>)}</div><div className="flex justify-between text-xs py-3"><span>Total including provisional 6% tax</span><strong>{formatCurrency(total)}</strong></div><div className="flex justify-between items-baseline border-t pt-4"><span className="text-xs">Pay now</span><strong className="text-2xl font-semibold tracking-tight">{formatCurrency(payableNow)}</strong></div><p className="text-[10px] text-[#8C7A6B] mt-2">{paymentPlan === 'advance' ? `Balance ${formatCurrency(balance)} at check-in` : 'Full amount selected'}</p><button type="submit" disabled={paymentLoading || paymentComplete} className="mt-5 w-full rounded-md bg-[#173e32] text-white py-3 text-xs disabled:cursor-not-allowed disabled:opacity-60">{paymentComplete ? 'Payment verified' : paymentLoading ? 'Processing securely...' : `Pay ${formatCurrency(payableNow)} securely`}</button><p className="mt-3 text-[10px] text-center text-[#8C7A6B]"><ShieldCheck className="inline w-3 h-3 mr-1" />Secure payment powered by Razorpay</p></aside></form></section>}
 
       {showBookingInfo && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#10251f]/60 p-4" role="dialog" aria-modal="true" aria-labelledby="booking-info-title" onClick={() => setShowBookingInfo(false)}>
         <div className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-[#fffefa] p-5 sm:p-7 shadow-2xl" onClick={(event) => event.stopPropagation()}>
