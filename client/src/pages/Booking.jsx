@@ -9,7 +9,31 @@ import { GoogleLogin } from '@react-oauth/google';
 import { customerSignup, customerLogin, customerGoogleLogin, getCurrentCustomer, updateCustomerProfile, customerLogout, forgotPassword, resetPassword } from '../services/authService';
 
 const UPI_APPS = ['Google Pay', 'PhonePe', 'Paytm', 'BHIM'];
-const TAX_RATE = 0.06; // Provisional rate requested by management; confirm with CA before production.
+
+const BOOKING_DRAFT_KEY = "sripada_booking_draft";
+const BOOKING_DRAFT_TTL = 2 * 60 * 60 * 1000; // 2 hours
+
+const getSavedBookingDraft = () => {
+  try {
+    const saved = localStorage.getItem(BOOKING_DRAFT_KEY);
+
+    if (!saved) return null;
+
+    const draft = JSON.parse(saved);
+
+    if (!draft.expiresAt || Date.now() > draft.expiresAt) {
+      localStorage.removeItem(BOOKING_DRAFT_KEY);
+      return null;
+    }
+
+    return draft;
+  } catch {
+    localStorage.removeItem(BOOKING_DRAFT_KEY);
+    return null;
+  }
+};
+
+const TAX_RATE = 0.06;
 const EXTRA_CHILD_RATE = 500;
 const MATTRESS_RATE = 500;
 
@@ -117,7 +141,17 @@ function ResetPasswordView({ token }) {
         {success ? (
           <div className="mt-6 space-y-4">
             <p className="rounded-md border border-green-200 bg-green-50 p-3 text-xs text-green-800">{success}</p>
-            <button type="button" onClick={() => navigate('/booking')} className="w-full rounded-md bg-[#173e32] px-5 py-3.5 text-xs font-medium text-white">Continue to login</button>
+            <button
+              type="button"
+              onClick={() =>
+                navigate('/booking', {
+                  state: { openLogin: true },
+                })
+              }
+              className="w-full rounded-md bg-[#173e32] px-5 py-3.5 text-xs font-medium text-white"
+            >
+              Continue to login
+            </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -139,9 +173,10 @@ function ResetPasswordView({ token }) {
 
 export default function Booking() {
   const { state } = useLocation();
+  const savedDraft = getSavedBookingDraft();
   const { token } = useParams();
   const checkInRef = useRef(null);
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(state?.openLogin ? 2 : (savedDraft?.step || 1));
   const [customer, setCustomer] = useState(null);
   const [authMode, setAuthMode] = useState('login');
   const [authLoading, setAuthLoading] = useState(false);
@@ -152,13 +187,13 @@ export default function Booking() {
   const [forgotLoading, setForgotLoading] = useState(false);
   const [forgotMessage, setForgotMessage] = useState('');
   const [forgotError, setForgotError] = useState('');
-  const [checkIn, setCheckIn] = useState(state?.checkIn || '');
-  const [checkOut, setCheckOut] = useState(state?.checkOut || '');
+  const [checkIn, setCheckIn] = useState(state?.checkIn || savedDraft?.checkIn || '');
+  const [checkOut, setCheckOut] = useState(state?.checkOut || savedDraft?.checkOut || '');
   const [roomOptions, setRoomOptions] = useState([]);
   const [roomsLoading, setRoomsLoading] = useState(true);
   const [roomsError, setRoomsError] = useState('');
-  const [selections, setSelections] = useState([]);
-  const [guest, setGuest] = useState({
+  const [selections, setSelections] = useState(Array.isArray(savedDraft?.selections) ? savedDraft.selections : []);
+  const [guest, setGuest] = useState(savedDraft?.guest || {
   fullName: '',
   email: '',
   mobile: '',
@@ -168,14 +203,51 @@ export default function Booking() {
   const [step1Error, setStep1Error] = useState('');
   const [step2Error, setStep2Error] = useState('');
   const [showFullPriceDetails, setShowFullPriceDetails] = useState(true);
-  const [paymentPlan, setPaymentPlan] = useState('advance');
-  const [paymentMethod, setPaymentMethod] = useState('upi');
-  const [selectedUpiApp, setSelectedUpiApp] = useState('Google Pay');
-  const [agreedTerms, setAgreedTerms] = useState(false);
+  const [paymentPlan, setPaymentPlan] = useState(savedDraft?.paymentPlan || 'advance');
+  const [paymentMethod, setPaymentMethod] = useState(savedDraft?.paymentMethod || 'upi');
+  const [selectedUpiApp, setSelectedUpiApp] = useState(savedDraft?.selectedUpiApp || 'Google Pay');
+  const [agreedTerms, setAgreedTerms] = useState(savedDraft?.agreedTerms || false);
   const [paymentNotice, setPaymentNotice] = useState('');
-  const [addOns, setAddOns] = useState([]);
+  const [addOns, setAddOns] = useState(savedDraft?.addOns || []);
   const [showBookingInfo, setShowBookingInfo] = useState(false);
   const [infoCategory, setInfoCategory] = useState('all');
+
+  // Keep the in-progress booking safe while the customer signs in or resets a password.
+  useEffect(() => {
+    if (token) return;
+
+    const bookingDraft = {
+      step,
+      checkIn,
+      checkOut,
+      selections,
+      guest,
+      paymentPlan,
+      paymentMethod,
+      selectedUpiApp,
+      agreedTerms,
+      addOns,
+      expiresAt: Date.now() + BOOKING_DRAFT_TTL,
+    };
+
+    try {
+      localStorage.setItem(BOOKING_DRAFT_KEY, JSON.stringify(bookingDraft));
+    } catch (error) {
+      console.error('Unable to save booking draft:', error);
+    }
+  }, [
+    token,
+    step,
+    checkIn,
+    checkOut,
+    selections,
+    guest,
+    paymentPlan,
+    paymentMethod,
+    selectedUpiApp,
+    agreedTerms,
+    addOns,
+  ]);
 
   useEffect(() => {
     let active = true;
@@ -238,6 +310,22 @@ export default function Booking() {
     load();
     return () => { active = false; };
   }, [state?.roomId]);
+
+  useEffect(() => {
+  if (state?.openLogin) {
+    setStep(2);
+    setAuthMode('login');
+    setShowForgotPassword(false);
+    setAuthError('');
+    setForgotError('');
+    setForgotMessage('');
+
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
+  }
+}, [state?.openLogin]);
 
   const nightsCount = getNights(checkIn, checkOut);
   const selectedCounts = useMemo(() => selections.reduce((counts, item) => ({ ...counts, [item.category]: (counts[item.category] || 0) + 1 }), {}), [selections]);
@@ -317,7 +405,7 @@ export default function Booking() {
         fullName: loggedInCustomer.name || previous.fullName,
         email: loggedInCustomer.email || previous.email,
       }));
-      setStep(3);
+      setStep(selections.length > 0 ? 3 : 1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
       setAuthError(error.response?.data?.message || error.message || 'Unable to authenticate. Please try again.');
@@ -361,7 +449,7 @@ export default function Booking() {
         fullName: loggedInCustomer.name || previous.fullName,
         email: loggedInCustomer.email || previous.email,
       }));
-      setStep(3);
+      setStep(selections.length > 0 ? 3 : 1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
       setAuthError(error.response?.data?.message || error.message || 'Google sign-in failed. Please try again.');

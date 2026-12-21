@@ -5,6 +5,7 @@ import helmet from "helmet";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
+import paymentRoutes from "./routes/payment.routes.js";
 
 // Routes
 import authRoutes from "./routes/auth.routes.js";
@@ -88,6 +89,9 @@ app.use("/api/v1/rooms", roomRoutes);
 
 // Customer Authentication APIs
 app.use("/api/v1/customer-auth", customerAuthRoutes);
+
+// Payment APIs
+app.use("/api/v1/payments", paymentRoutes);
 
 // =====================================
 // 404 NOT FOUND
