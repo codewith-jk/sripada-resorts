@@ -6,8 +6,7 @@ const INSTAGRAM_URL =
   "https://www.instagram.com/sripada_resort?knvt=NzI0c3Q4cGc3Znc2";
 const FACEBOOK_URL = "https://www.facebook.com/share/14sbuLE2Jbj/";
 const MAPS_URL =
-  "https://www.google.com/maps/search/?api=1&query=Kommarapudi+Nellore+Andhra+Pradesh";
-
+  "https://maps.app.goo.gl/RrdH58PezHP8RkR87?g_st=aw";
 const EXPLORE_LINKS = [
   { name: "Home", path: "/" },
   { name: "About Us", path: "/about" },
@@ -23,7 +22,6 @@ const EXPERIENCE_LINKS = [
   { name: "Family Outings", path: "/day-outing" },
   { name: "Celebrations", path: "/events" },
   { name: "Accommodation", path: "/stay" },
-  { name: "Dining", path: "/contact" },
   { name: "Recreational Activities", path: "/day-outing" },
 ];
 
@@ -36,7 +34,7 @@ const Footer = () => {
   };
 
   return (
-    <footer className="relative bg-[#133329] text-[#f8f6ef] overflow-hidden">
+    <footer className="relative bg-[#133329] text-[#f8f6ef] overflow-hidden isolate">
       {/* Main Footer Grid */}
       <div className="max-w-[1380px] mx-auto px-[4.5%] max-[900px]:px-[5%] pt-16 pb-14">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8">

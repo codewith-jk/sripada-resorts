@@ -427,7 +427,7 @@ export default function Gallery() {
       </section>
 
       {/* Section 4: Bottom CTA Band ("See it for yourself.") */}
-      <section className="relative w-full overflow-hidden flex items-center justify-center text-center px-6 py-24 md:py-32">
+      <section className="relative w-full overflow-hidden flex items-center justify-center text-center px-6 py-16 md:py-20">
         <img
           src={diningImg}
           alt="Traditional dining table overlooking lush greenery at Sripada Resorts"
@@ -437,15 +437,15 @@ export default function Gallery() {
         <div aria-hidden="true" className="absolute inset-0 bg-black/55" />
 
         <div className="relative z-10 max-w-2xl mx-auto text-white">
-          <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-white/85 mb-3">
+          <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-white/85 mb-2.5">
             VISIT US
           </p>
 
-          <h2 className="font-serif text-4xl sm:text-5xl md:text-[56px] font-normal leading-[1.1] mb-4">
+          <h2 className="font-serif text-3xl sm:text-5xl font-normal leading-[1.1] mb-3">
             See it for yourself.
           </h2>
 
-          <p className="text-sm sm:text-[15px] text-white/85 font-light mb-8">
+          <p className="text-sm sm:text-[15px] text-white/85 font-light mb-7">
             The best way to experience SRIPADA is in person.
           </p>
 

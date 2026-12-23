@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import AnnouncementBar from "./AnnouncementBar";
 import sripadaLogo from "../../assets/sripada without bg.png";
 
@@ -24,10 +24,25 @@ const HERO_PAGES = [
   "/contact",
 ];
 
+function scrollToTopNow() {
+  const html = document.documentElement;
+  const prevBehavior = html.style.scrollBehavior;
+  html.style.scrollBehavior = "auto";
+
+  window.scrollTo(0, 0);
+  html.scrollTop = 0;
+  document.body.scrollTop = 0;
+
+  requestAnimationFrame(() => {
+    html.style.scrollBehavior = prevBehavior;
+  });
+}
+
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     let rafId = null;
@@ -53,6 +68,19 @@ const Navbar = () => {
     setMenuOpen(false);
   }, [pathname]);
 
+  const handleLogoClick = (e) => {
+    setMenuOpen(false);
+
+    if (pathname === "/") {
+      e.preventDefault();
+      navigate("/", { replace: true });
+      scrollToTopNow();
+      return;
+    }
+
+    requestAnimationFrame(scrollToTopNow);
+  };
+
   const hasDarkHero = HERO_PAGES.includes(pathname.toLowerCase());
   const isGlass = !hasDarkHero || scrolled || menuOpen;
 
@@ -73,7 +101,11 @@ const Navbar = () => {
       >
         <div className="grid min-h-[72px] grid-cols-[1fr_auto_1fr] items-center gap-6 px-[4.5%] max-[1200px]:px-[3%] max-[900px]:flex max-[900px]:min-h-[70px] max-[900px]:justify-between max-[900px]:px-[5%] max-[480px]:min-h-[64px] max-[480px]:px-[4%]">
           {/* Left: Logo */}
-          <Link to="/" className="shrink-0 justify-self-start">
+          <Link
+            to="/"
+            onClick={handleLogoClick}
+            className="shrink-0 justify-self-start"
+          >
             <img
               src={sripadaLogo}
               alt="Sripada Resorts"

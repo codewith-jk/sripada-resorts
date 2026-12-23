@@ -44,9 +44,9 @@ const PACKAGE_CARDS = [
       'Every reservation follows a generous 23-hour stay cycle (11:00 AM check-in to 10:00 AM check-out the following day), with a maximum of 4 guests per family package.',
     overviewBody:
       'Choose from Standard Rooms, Premium Cottages, or AC-only Luxury Cottages. Tariffs listed below are before 12% GST (applicable on room tariffs between ₹1,001 and ₹7,500 per night in India).',
-    bestFor: 'Couples, families (up to 4 guests) & weekend escapes',
-    duration: 'Check-in 11:00 AM · Check-out 10:00 AM',
-    dining: 'Complimentary breakfast (8:00 AM – 10:30 AM)',
+    bestFor: 'Couples, families (up to 4) & weekends',
+    duration: '11:00 AM – 10:00 AM (23-hr)',
+    dining: 'Breakfast (8:00–10:30 AM)',
     highlights: [
       'Standard, Premium & Luxury tiers',
       'Pool, indoor/outdoor games & rain dance',
@@ -97,7 +97,7 @@ const PACKAGE_CARDS = [
       },
       {
         heading: 'ID Proof & Rules',
-        text: 'Valid government photo ID required at check-in (Aadhaar, Passport, Driving License, or Voter ID). Quiet hours: 10:00 PM – 7:00 AM. Designated smoking zone only.',
+        text: 'Valid government photo ID required at check-in (Passport, Driving License, Voter ID, or other accepted ID). Quiet hours: 10:00 PM – 7:00 AM. Designated smoking zone only.',
       },
     ],
     ctaLabel: 'Book A Stay',
@@ -124,9 +124,9 @@ const PACKAGE_CARDS = [
       'Built for families, college crews, and friend reunions who want the complete SRIPADA experience from morning till evening without booking a room.',
     overviewBody:
       'Arrive at 9:30 AM to a welcome drink, enjoy pool time, lawn games, and post-lunch rain dance, unwind with evening snacks, and wrap up by 6:30 PM. Veg and non-veg lunch can be ordered separately at the restaurant.',
-    bestFor: 'Families, friend reunions, college crews & school outings',
-    duration: '9:30 AM – 6:30 PM (Full-day slot)',
-    dining: 'Welcome drink & snacks included (lunch excluded)',
+    bestFor: 'Families, friend crews & colleges',
+    duration: '9:30 AM – 6:30 PM',
+    dining: 'Welcome drink & snacks',
     highlights: [
       '₹1,000 adult · ₹700 child (6–11 yrs)',
       'Special bundle: Group of 4 for ₹3,000',
@@ -194,9 +194,9 @@ const PACKAGE_CARDS = [
       'Choose between our expansive Open Lawn (up to 500 seated guests) for grand celebrations and our indoor Function Hall (100–200 guests) for intimate gatherings.',
     overviewBody:
       'Every proposal is tailored to headcount, venue duration, catering spread, and optional cottage blocks—with special room-block discounts whenever you book event venues and overnight cottages together.',
-    bestFor: 'Weddings, haldi, birthdays, receptions & family functions',
-    duration: 'Half-day, full-day or multi-day',
-    dining: 'In-house catering only (custom veg & non-veg)',
+    bestFor: 'Weddings, haldi & milestones',
+    duration: 'Half / Full / Multi-day',
+    dining: 'In-house catering only',
     highlights: [
       'Open Lawn: up to 500 seated guests',
       'Function Hall: 100–200 guest capacity',
@@ -259,9 +259,9 @@ const PACKAGE_CARDS = [
       'A calm offsite setting near Nellore built for leadership reviews, startups, and corporate departments looking to think clearly and recharge together.',
     overviewBody:
       'Includes welcome drinks, tea, and snacks to start, scaling cleanly by per-plate catering and the leisure activities or overnight cottage blocks your team chooses to include.',
-    bestFor: 'Team offsites, leadership reviews & annual meetups',
-    duration: 'Single-day or overnight retreat',
-    dining: 'Welcome drinks, tea/snacks & per-plate meals',
+    bestFor: 'Offsites, leadership & MICE',
+    duration: 'Day or overnight retreat',
+    dining: 'Welcome, tea & per-plate meals',
     highlights: [
       'U-shape & theater meeting room setup',
       'Projector, screen, mic, speakers & Wi-Fi',
@@ -349,7 +349,7 @@ const FAQS = [
   {
     question: 'What payment methods and ID proofs are accepted?',
     answer:
-      'UPI, Credit/Debit Cards, Cash, and Bank Transfer. Adult guests must present Aadhaar, Passport, Driving License, or Voter ID at check-in.',
+      'UPI, Credit/Debit Cards, Cash, and Bank Transfer. Adult guests must present valid government ID at check-in.',
   },
   {
     question: 'What is the cancellation and refund timeline?',
@@ -389,7 +389,7 @@ export default function Packages() {
   }, [activePkg]);
 
   return (
-    <main className="w-full bg-[#f8f6ef] text-[#173e32]">
+    <main className="w-full bg-[#f8f6ef] text-[#173e32] isolate">
       {/* Hero Banner */}
       <section className="relative min-h-[100svh] w-full overflow-hidden flex items-end">
         <img
@@ -408,7 +408,7 @@ export default function Packages() {
             aria-label="Breadcrumb"
             className="text-xs text-white/80 mb-3 flex items-center gap-2 font-light"
           >
-            <Link to="/" className="hover:text-white transition-colors">
+            <Link to="/" className="hover:text-white transition-colors duration-200">
               Home
             </Link>
             <span>/</span>
@@ -448,7 +448,7 @@ export default function Packages() {
         </div>
       </section>
 
-      {/* 2-Column Editorial Package Showcase */}
+      {/* Editorial Horizontal Package Cards */}
       <section
         id="package-categories"
         className="py-20 md:py-24 px-[4.5%] max-[900px]:px-[5%] scroll-mt-24"
@@ -464,7 +464,6 @@ export default function Packages() {
               </h2>
             </div>
 
-            {/* Category Filter Pills */}
             <div className="flex flex-wrap items-center gap-2">
               {PACKAGE_FILTERS.map((f) => {
                 const active = selectedFilter === f.id;
@@ -473,7 +472,7 @@ export default function Packages() {
                     key={f.id}
                     type="button"
                     onClick={() => setSelectedFilter(f.id)}
-                    className={`rounded-full px-4 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                    className={`rounded-full px-4 py-2 text-xs font-medium transition-colors duration-200 cursor-pointer ${
                       active
                         ? 'bg-[#173e32] text-[#f8f6ef]'
                         : 'bg-white border border-[#173e32]/15 text-[#4c504b] hover:border-[#173e32] hover:text-[#173e32]'
@@ -486,113 +485,101 @@ export default function Packages() {
             </div>
           </div>
 
-          <div
-            className={`grid gap-8 ${
-              visiblePackages.length === 1
-                ? 'grid-cols-1 max-w-3xl'
-                : 'grid-cols-1 lg:grid-cols-2'
-            }`}
-          >
-            {visiblePackages.map((pkg) => (
-              <article
-                key={pkg.id}
-                className="group rounded-2xl bg-white border border-[#173e32]/10 overflow-hidden shadow-2xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
-              >
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => openPackageModal(pkg)}
-                    className="relative block w-full aspect-[16/10] overflow-hidden text-left cursor-pointer"
+          <div className="divide-y divide-[#173e32]/12 border-y border-[#173e32]/12">
+            {visiblePackages.map((pkg, idx) => {
+              const isReversed = idx % 2 === 1;
+              return (
+                <article
+                  key={pkg.id}
+                  onClick={() => openPackageModal(pkg)}
+                  className="group py-10 md:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center cursor-pointer"
+                >
+                  <div
+                    className={`lg:col-span-6 overflow-hidden rounded-xl bg-[#173e32]/10 ${
+                      isReversed ? 'lg:order-2' : ''
+                    }`}
                   >
                     <img
                       src={pkg.image}
                       alt={pkg.title}
-                      className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                      className="w-full aspect-[16/10] object-cover object-center transform-gpu transition-transform duration-700 group-hover:scale-105"
                     />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent"
-                    />
-                    <span className="absolute top-4 left-4 rounded-full bg-[#173e32]/90 backdrop-blur-xs px-3.5 py-1 text-[10px] uppercase tracking-[0.16em] font-medium text-[#f8f6ef]">
-                      {pkg.badge}
-                    </span>
-                    <span className="absolute top-4 right-4 font-serif text-lg text-white/90">
-                      {pkg.number}
-                    </span>
-                    <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-4 text-white">
-                      <div>
-                        <p className="text-[10px] uppercase tracking-[0.18em] text-[#e5be9e]">
-                          {pkg.pricePrefix}
-                        </p>
-                        <p className="font-serif text-3xl leading-none mt-0.5">
-                          {pkg.price}
-                        </p>
-                      </div>
-                      <p className="text-[11px] text-white/85 text-right max-w-[180px]">
-                        {pkg.priceUnit}
-                      </p>
-                    </div>
-                  </button>
+                  </div>
 
-                  <div className="p-6 sm:p-8">
-                    <h3 className="font-serif text-3xl font-normal text-[#173e32] mb-1">
+                  <div
+                    className={`lg:col-span-6 ${
+                      isReversed ? 'lg:order-1 lg:pr-6' : 'lg:pl-6'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 mb-4">
+                      <span className="text-[11px] font-medium text-[#b98b70] tabular-nums">
+                        {pkg.number}
+                      </span>
+                      <span className="h-px w-8 bg-[#b98b70]/50" />
+                      <span className="text-[10px] uppercase tracking-[0.26em] text-[#6c706b] font-medium">
+                        {pkg.badge}
+                      </span>
+                    </div>
+
+                    <h3 className="font-serif text-3xl sm:text-4xl md:text-[42px] font-normal text-[#173e32] leading-[1.08] mb-3">
                       {pkg.title}
                     </h3>
-                    <p className="text-xs uppercase tracking-[0.14em] text-[#b98b70] font-medium mb-4">
-                      {pkg.subtitle}
-                    </p>
-                    <p className="text-sm text-[#4c504b] leading-relaxed mb-6">
-                      {pkg.summary}
+
+                    <p className="text-sm text-[#4c504b] leading-relaxed mb-6 max-w-md">
+                      {pkg.subtitle} · {pkg.duration}
                     </p>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 pt-5 border-t border-[#173e32]/10">
-                      {pkg.highlights.map((item) => (
-                        <div
-                          key={item}
-                          className="flex items-start gap-2 text-xs text-[#173e32]/90"
-                        >
-                          <Check className="w-3.5 h-3.5 text-[#b98b70] shrink-0 mt-0.5" />
-                          <span>{item}</span>
-                        </div>
-                      ))}
+                    <div className="flex items-baseline gap-2.5 pb-6 mb-6 border-b border-[#173e32]/10">
+                      <span className="text-[10px] uppercase tracking-[0.18em] text-[#6c706b]">
+                        {pkg.pricePrefix}
+                      </span>
+                      <span className="font-serif text-2xl sm:text-3xl text-[#173e32]">
+                        {pkg.price}
+                      </span>
+                      <span className="text-xs text-[#6c706b]">
+                        {pkg.priceUnit}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-6">
+                      <Link
+                        to={pkg.ctaTo}
+                        state={pkg.ctaState}
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-2 rounded-sm bg-[#173e32] px-6 py-2.5 text-xs font-medium text-[#f8f6ef] hover:bg-[#123127] transition-colors duration-200"
+                      >
+                        <span>{pkg.ctaLabel}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openPackageModal(pkg);
+                        }}
+                        className="text-xs font-medium text-[#173e32] border-b border-[#173e32]/35 pb-0.5 hover:text-[#b98b70] hover:border-[#b98b70] transition-colors duration-200 cursor-pointer"
+                      >
+                        View Details
+                      </button>
+
+                      <a
+                        href={`https://wa.me/917799910091?text=${encodeURIComponent(
+                          pkg.whatsappText
+                        )}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4c504b] hover:text-[#173e32] transition-colors duration-200"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5 text-[#b98b70]" />
+                        <span>WhatsApp</span>
+                      </a>
                     </div>
                   </div>
-                </div>
-
-                <div className="px-6 sm:px-8 py-4 bg-[#f8f6ef] border-t border-[#173e32]/10 flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <Link
-                      to={pkg.ctaTo}
-                      state={pkg.ctaState}
-                      className="inline-flex items-center gap-2 rounded-sm bg-[#173e32] px-5 py-2.5 text-xs font-medium text-[#f8f6ef] hover:bg-[#123127] transition-colors"
-                    >
-                      <span>{pkg.ctaLabel}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-
-                    <button
-                      type="button"
-                      onClick={() => openPackageModal(pkg)}
-                      className="rounded-sm border border-[#173e32]/25 bg-white px-4 py-2.5 text-xs font-medium text-[#173e32] hover:border-[#173e32] transition-colors cursor-pointer"
-                    >
-                      Full Details
-                    </button>
-                  </div>
-
-                  <a
-                    href={`https://wa.me/917799910091?text=${encodeURIComponent(
-                      pkg.whatsappText
-                    )}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4c504b] hover:text-[#173e32] transition-colors"
-                  >
-                    <MessageCircle className="w-3.5 h-3.5 text-[#b98b70]" />
-                    <span>WhatsApp</span>
-                  </a>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
 
           {/* Comparison Matrix */}
@@ -624,7 +611,7 @@ export default function Packages() {
                 </thead>
                 <tbody className="divide-y divide-[#173e32]/10 text-[#4c504b]">
                   {COMPARISON_ROWS.map((row) => (
-                    <tr key={row.metric} className="hover:bg-[#f8f6ef]/70 transition-colors">
+                    <tr key={row.metric} className="hover:bg-[#f8f6ef]/70 transition-colors duration-150">
                       <td className="py-4 px-6 font-medium text-[#173e32]">{row.metric}</td>
                       <td className="py-4 px-4">{row.stay}</td>
                       <td className="py-4 px-4">{row.outing}</td>
@@ -654,7 +641,7 @@ export default function Packages() {
             </p>
             <Link
               to="/contact"
-              className="inline-flex items-center rounded-sm bg-[#173e32] px-6 py-3 text-xs font-medium text-white hover:bg-[#123127] transition-colors"
+              className="inline-flex items-center rounded-sm bg-[#173e32] px-6 py-3 text-xs font-medium text-white hover:bg-[#123127] transition-colors duration-200"
             >
               Contact Us
             </Link>
@@ -669,7 +656,7 @@ export default function Packages() {
                     type="button"
                     onClick={() => setOpenFaqIndex(isOpen ? -1 : index)}
                     aria-expanded={isOpen}
-                    className="w-full flex items-center justify-between gap-4 text-left cursor-pointer"
+                    className="w-full flex items-center justify-between gap-4 text-left cursor-pointer transition-colors duration-150"
                   >
                     <span className="text-sm sm:text-[15px] font-medium text-[#173e32]">
                       {faq.question}
@@ -714,7 +701,7 @@ export default function Packages() {
           <div className="flex flex-wrap items-center justify-center gap-3.5">
             <Link
               to="/contact"
-              className="rounded-sm bg-white px-7 py-3 text-xs sm:text-sm font-medium text-[#173e32] hover:bg-[#f8f6ef] transition-colors"
+              className="rounded-sm bg-white px-7 py-3 text-xs sm:text-sm font-medium text-[#173e32] hover:bg-[#f8f6ef] transition-colors duration-200"
             >
               Talk To Us
             </Link>
@@ -722,7 +709,7 @@ export default function Packages() {
               href="https://wa.me/917799910091"
               target="_blank"
               rel="noreferrer"
-              className="rounded-sm border border-white/75 px-6 py-3 text-xs sm:text-sm font-medium text-white hover:bg-white/10 transition-colors"
+              className="rounded-sm border border-white/75 px-6 py-3 text-xs sm:text-sm font-medium text-white hover:bg-white/10 transition-colors duration-200"
             >
               Chat On WhatsApp
             </a>
@@ -763,7 +750,7 @@ export default function Packages() {
                   type="button"
                   onClick={() => setActivePkg(null)}
                   aria-label="Close package details"
-                  className="w-10 h-10 rounded-full border border-[#173e32]/20 flex items-center justify-center text-[#173e32] hover:bg-[#173e32] hover:text-white transition-colors cursor-pointer"
+                  className="w-10 h-10 rounded-full border border-[#173e32]/20 flex items-center justify-center text-[#173e32] hover:bg-[#173e32] hover:text-white transition-colors duration-200 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -778,7 +765,7 @@ export default function Packages() {
                     key={tab.id}
                     type="button"
                     onClick={() => setDrawerTab(tab.id)}
-                    className={`py-3.5 text-xs font-medium whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
+                    className={`py-3.5 text-xs font-medium whitespace-nowrap border-b-2 transition-colors duration-200 cursor-pointer ${
                       isActive
                         ? 'border-[#173e32] text-[#173e32]'
                         : 'border-transparent text-[#6c706b] hover:text-[#173e32]'
@@ -945,7 +932,7 @@ export default function Packages() {
                 )}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 text-xs font-medium text-[#173e32] hover:text-[#b98b70] transition-colors"
+                className="inline-flex items-center gap-2 text-xs font-medium text-[#173e32] hover:text-[#b98b70] transition-colors duration-200"
               >
                 <MessageCircle className="w-4 h-4 text-[#b98b70]" />
                 <span>WhatsApp For {activePkg.title}</span>
@@ -955,7 +942,7 @@ export default function Packages() {
                 <Link
                   to={activePkg.secondaryTo}
                   onClick={() => setActivePkg(null)}
-                  className="rounded-sm border border-[#173e32]/25 px-4 py-2.5 text-xs font-medium text-[#173e32] hover:bg-[#f8f6ef] transition-colors"
+                  className="rounded-sm border border-[#173e32]/25 px-4 py-2.5 text-xs font-medium text-[#173e32] hover:bg-[#f8f6ef] transition-colors duration-200"
                 >
                   {activePkg.secondaryLabel}
                 </Link>
@@ -963,7 +950,7 @@ export default function Packages() {
                   to={activePkg.ctaTo}
                   state={activePkg.ctaState}
                   onClick={() => setActivePkg(null)}
-                  className="inline-flex items-center gap-2 rounded-sm bg-[#173e32] px-6 py-2.5 text-xs font-medium text-white hover:bg-[#123127] transition-colors"
+                  className="inline-flex items-center gap-2 rounded-sm bg-[#173e32] px-6 py-2.5 text-xs font-medium text-white hover:bg-[#123127] transition-colors duration-200"
                 >
                   <span>{activePkg.ctaLabel}</span>
                   <ArrowRight className="w-3.5 h-3.5" />

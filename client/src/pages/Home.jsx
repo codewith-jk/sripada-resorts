@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
+  ArrowRight,
+  ArrowUpRight,
   Check,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Clock,
   CloudRain,
   Flame,
   Gamepad2,
@@ -43,6 +47,8 @@ import mypaduImg from '../assets/mypadu-beach.jpg';
 import mgbMallImg from '../assets/mgb-mall.jpg';
 import hospitalImg from '../assets/hospital.jpg';
 import highwayImg from '../assets/national-highway.jpg';
+
+const MAPS_URL = 'https://maps.app.goo.gl/RrdH58PezHP8RkR87?g_st=aw';
 
 const BOOKING_TABS = [
   { id: 'stay', label: 'Stay', defaultExperience: 'Standard room' },
@@ -425,6 +431,7 @@ export default function Home() {
     phone: '',
     enquiryType: 'Day Outing',
     preferredDate: '',
+    guests: '',
     message: '',
   });
   const [enquirySubmitted, setEnquirySubmitted] = useState(false);
@@ -488,12 +495,26 @@ export default function Home() {
     setEnquirySubmitted(true);
   };
 
+  const buildWhatsAppEnquiryLink = () => {
+    const lines = [
+      'Hi SRIPADA Resorts, I would like to enquire:',
+      enquiryForm.fullName ? `Name: ${enquiryForm.fullName}` : null,
+      enquiryForm.phone ? `Phone: ${enquiryForm.phone}` : null,
+      enquiryForm.enquiryType ? `Type: ${enquiryForm.enquiryType}` : null,
+      enquiryForm.guests ? `Guests: ${enquiryForm.guests}` : null,
+      enquiryForm.preferredDate ? `Date: ${enquiryForm.preferredDate}` : null,
+      enquiryForm.message ? `Note: ${enquiryForm.message}` : null,
+    ].filter(Boolean);
+
+    return `https://wa.me/917799910091?text=${encodeURIComponent(lines.join('\n'))}`;
+  };
+
   const toggleFaq = (index) => {
     setOpenFaqIndex((prev) => (prev === index ? -1 : index));
   };
 
   return (
-    <main className="w-full bg-[#f8f6ef] text-[#173e32]">
+    <main className="w-full bg-[#f8f6ef] text-[#173e32] isolate">
       {/* Section 1: Editorial Hero + Frosted Glass Availability Bar */}
       <section className="relative min-h-[100svh] w-full flex flex-col justify-between pt-28 sm:pt-32 pb-6 md:pb-8 px-[4.5%] max-[900px]:px-[5%] overflow-hidden bg-[#122620]">
         <img
@@ -517,13 +538,13 @@ export default function Home() {
           <div className="flex flex-wrap items-center justify-center gap-3.5">
             <Link
               to="/about"
-              className="inline-flex items-center justify-center rounded-sm bg-white px-7 py-3 text-xs font-semibold text-[#173e32] hover:bg-[#f8f6ef] transition-colors"
+              className="inline-flex items-center justify-center rounded-sm bg-white px-7 py-3 text-xs font-semibold text-[#173e32] hover:bg-[#f8f6ef] transition-colors duration-200"
             >
               Explore SRIPADA
             </Link>
             <Link
               to="/packages"
-              className="inline-flex items-center justify-center rounded-sm border border-white/50 bg-white/12 backdrop-blur-md px-6 py-3 text-xs font-medium text-white hover:bg-white/22 transition-colors"
+              className="inline-flex items-center justify-center rounded-sm border border-white/50 bg-white/12 backdrop-blur-md px-6 py-3 text-xs font-medium text-white hover:bg-white/22 transition-colors duration-200"
             >
               View Packages
             </Link>
@@ -541,7 +562,7 @@ export default function Home() {
                     key={tab.id}
                     type="button"
                     onClick={() => handleTabSelect(tab)}
-                    className={`relative pb-3 -mb-[13px] text-xs font-medium transition-colors cursor-pointer ${
+                    className={`relative pb-3 -mb-[13px] text-xs font-medium transition-colors duration-200 cursor-pointer ${
                       isActive
                         ? 'text-white border-b-2 border-[#d4a98c]'
                         : 'text-white/65 hover:text-white'
@@ -624,7 +645,7 @@ export default function Home() {
             <div className="sm:col-span-2 lg:col-span-2">
               <button
                 type="submit"
-                className="w-full h-11 rounded-md bg-[#f8f6ef] px-4 text-xs font-semibold text-[#173e32] hover:bg-white transition-colors cursor-pointer"
+                className="w-full h-11 rounded-md bg-[#f8f6ef] px-4 text-xs font-semibold text-[#173e32] hover:bg-white transition-colors duration-200 cursor-pointer"
               >
                 Check availability
               </button>
@@ -689,7 +710,7 @@ export default function Home() {
             <div className="mt-6">
               <Link
                 to="/about"
-                className="inline-block border-b border-[#173e32] pb-0.5 text-xs font-medium text-[#173e32] hover:text-[#2b5e4e] hover:border-[#2b5e4e] transition-colors"
+                className="inline-block border-b border-[#173e32] pb-0.5 text-xs font-medium text-[#173e32] hover:text-[#2b5e4e] hover:border-[#2b5e4e] transition-colors duration-200"
               >
                 Discover SRIPADA
               </Link>
@@ -841,7 +862,7 @@ export default function Home() {
                 type="button"
                 onClick={() => slideNearbyTo(nearbyTrackIndex - 1)}
                 aria-label="Previous nearby place"
-                className="w-10 h-10 rounded-full bg-white text-[#173e32] border border-[#173e32]/15 flex items-center justify-center hover:bg-[#173e32] hover:text-white transition-colors cursor-pointer"
+                className="w-10 h-10 rounded-full bg-white text-[#173e32] border border-[#173e32]/15 flex items-center justify-center hover:bg-[#173e32] hover:text-white transition-colors duration-200 cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -849,7 +870,7 @@ export default function Home() {
                 type="button"
                 onClick={() => slideNearbyTo(nearbyTrackIndex + 1)}
                 aria-label="Next nearby place"
-                className="w-10 h-10 rounded-full bg-white text-[#173e32] border border-[#173e32]/15 flex items-center justify-center hover:bg-[#173e32] hover:text-white transition-colors cursor-pointer"
+                className="w-10 h-10 rounded-full bg-white text-[#173e32] border border-[#173e32]/15 flex items-center justify-center hover:bg-[#173e32] hover:text-white transition-colors duration-200 cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -901,7 +922,7 @@ export default function Home() {
                       >
                         <article
                           onClick={() => !isCenter && slideNearbyTo(trackIdx)}
-                          className={`group h-full rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-[950ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          className={`group h-full rounded-2xl overflow-hidden flex flex-col justify-between transition-[transform,opacity,box-shadow] duration-[950ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                             isCenter
                               ? 'bg-[#faf9f5] shadow-[0_24px_60px_rgba(23,62,50,0.14)] border border-[#173e32]/15 scale-100 opacity-100'
                               : 'bg-white/75 border border-[#173e32]/10 scale-[0.92] opacity-70 hover:opacity-95 cursor-pointer'
@@ -911,7 +932,7 @@ export default function Home() {
                             <img
                               src={place.image}
                               alt={place.name}
-                              className="w-full h-full object-cover object-center transition-transform duration-[1200ms] ease-out group-hover:scale-105"
+                              className="w-full h-full object-cover object-center transform-gpu transition-transform duration-[1200ms] ease-out group-hover:scale-105"
                             />
                             <div
                               aria-hidden="true"
@@ -938,7 +959,7 @@ export default function Home() {
                                 target="_blank"
                                 rel="noreferrer"
                                 onClick={(e) => e.stopPropagation()}
-                                className={`inline-flex items-center justify-center gap-1.5 text-xs font-medium transition-all duration-500 ${
+                                className={`inline-flex items-center justify-center gap-1.5 text-xs font-medium transition-colors duration-300 ${
                                   isCenter
                                     ? 'rounded-sm bg-[#173e32] text-white px-5 py-2.5 hover:bg-[#123127]'
                                     : 'text-[#173e32] border-b border-[#173e32]/40 pb-0.5'
@@ -1008,7 +1029,7 @@ export default function Home() {
                       type="button"
                       aria-label={`Show ${place.name}`}
                       onClick={() => slideNearbyTo(index + 1)}
-                      className={`h-1.5 rounded-full transition-all duration-500 cursor-pointer ${
+                      className={`h-1.5 rounded-full transition-[width,background-color] duration-500 cursor-pointer ${
                         isActive
                           ? 'w-7 bg-[#173e32]'
                           : 'w-1.5 bg-[#173e32]/25 hover:bg-[#173e32]/50'
@@ -1062,7 +1083,7 @@ export default function Home() {
                       setActivePanelIndex(idx);
                     }
                   }}
-                  className={`relative rounded-xl overflow-hidden transition-all duration-500 cursor-pointer min-h-[260px] lg:min-h-0 ${
+                  className={`relative rounded-xl overflow-hidden transition-[flex] duration-500 cursor-pointer min-h-[260px] lg:min-h-0 ${
                     isExpanded ? 'lg:flex-[3.4]' : 'lg:flex-[0.65]'
                   }`}
                 >
@@ -1107,14 +1128,14 @@ export default function Home() {
                         <Link
                           to={panel.primaryCta.to}
                           onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center justify-center rounded-sm bg-white px-4 py-2 text-xs font-medium text-[#173e32] hover:bg-[#f8f6ef] transition-colors"
+                          className="inline-flex items-center justify-center rounded-sm bg-white px-4 py-2 text-xs font-medium text-[#173e32] hover:bg-[#f8f6ef] transition-colors duration-200"
                         >
                           {panel.primaryCta.label}
                         </Link>
                         <Link
                           to={panel.secondaryCta.to}
                           onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center justify-center rounded-sm border border-white/60 bg-black/25 px-4 py-2 text-xs font-medium text-white hover:bg-white/15 transition-colors"
+                          className="inline-flex items-center justify-center rounded-sm border border-white/60 bg-black/25 px-4 py-2 text-xs font-medium text-white hover:bg-white/15 transition-colors duration-200"
                         >
                           {panel.secondaryCta.label}
                         </Link>
@@ -1168,7 +1189,7 @@ export default function Home() {
                     key={room.id}
                     type="button"
                     onClick={() => setSelectedRoomId(room.id)}
-                    className={`w-full text-left rounded-lg p-4 flex items-center gap-4 transition-all cursor-pointer border ${
+                    className={`w-full text-left rounded-lg p-4 flex items-center gap-4 transition-colors duration-200 cursor-pointer border ${
                       isSelected
                         ? 'bg-[#173e32] text-white border-[#173e32] shadow-sm'
                         : 'bg-white text-[#173e32] border-[#173e32]/10 hover:border-[#173e32]/30'
@@ -1239,7 +1260,7 @@ export default function Home() {
                 <Link
                   to="/booking"
                   state={{ roomId: activeRoom.id }}
-                  className="inline-flex items-center justify-center rounded-sm bg-white px-5 py-2.5 text-xs font-medium text-[#173e32] hover:bg-[#f8f6ef] transition-colors"
+                  className="inline-flex items-center justify-center rounded-sm bg-white px-5 py-2.5 text-xs font-medium text-[#173e32] hover:bg-[#f8f6ef] transition-colors duration-200"
                 >
                   Check availability
                 </Link>
@@ -1294,7 +1315,7 @@ export default function Home() {
 
             <Link
               to="/events"
-              className="inline-flex items-center justify-center rounded-sm bg-[#173e32] px-5 py-2.5 text-xs font-medium text-white hover:bg-[#123127] transition-colors"
+              className="inline-flex items-center justify-center rounded-sm bg-[#173e32] px-5 py-2.5 text-xs font-medium text-white hover:bg-[#123127] transition-colors duration-200"
             >
               Plan Your Event
             </Link>
@@ -1399,7 +1420,7 @@ export default function Home() {
           <div className="text-center mt-10">
             <Link
               to="/day-outing"
-              className="inline-flex items-center justify-center rounded-sm border border-[#173e32]/30 bg-white/60 px-6 py-2.5 text-xs font-medium text-[#173e32] hover:bg-white transition-colors"
+              className="inline-flex items-center justify-center rounded-sm border border-[#173e32]/30 bg-white/60 px-6 py-2.5 text-xs font-medium text-[#173e32] hover:bg-white transition-colors duration-200"
             >
               Plan Your Day Out
             </Link>
@@ -1455,7 +1476,7 @@ export default function Home() {
 
               <Link
                 to="/contact"
-                className="inline-flex items-center justify-center rounded-sm border border-[#173e32]/30 px-5 py-2.5 text-xs font-medium text-[#173e32] hover:bg-[#173e32]/5 transition-colors"
+                className="inline-flex items-center justify-center rounded-sm border border-[#173e32]/30 px-5 py-2.5 text-xs font-medium text-[#173e32] hover:bg-[#173e32]/5 transition-colors duration-200"
               >
                 Ask About Dining
               </Link>
@@ -1516,14 +1537,13 @@ export default function Home() {
               </p>
               <Link
                 to="/gallery"
-                className="inline-block text-white border-b border-[#d4a98c] pb-0.5 hover:text-[#d4a98c] transition-colors"
+                className="inline-block text-white border-b border-[#d4a98c] pb-0.5 hover:text-[#d4a98c] transition-colors duration-200"
               >
                 View full gallery
               </Link>
             </div>
           </div>
 
-          {/* 2-Photo Carousel (Balanced Height + Auto-Scroll) */}
           <div className="relative flex items-start gap-6">
             <div className="w-full lg:w-[80%] shrink-0">
               <div className="overflow-hidden rounded-lg h-[340px] sm:h-[390px] lg:h-[430px] bg-black/25 border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.25)]">
@@ -1548,13 +1568,12 @@ export default function Home() {
                 <img
                   src={nextSlide.image}
                   alt={nextSlide.caption}
-                  className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                  className="w-full h-full object-cover object-center transform-gpu transition-transform duration-700 group-hover:scale-105"
                 />
               </div>
             </button>
           </div>
 
-          {/* Counter + Terracotta Progress Bar + Arrows */}
           <div className="mt-6 flex items-center gap-6">
             <span className="text-xs tracking-[0.16em] text-white/90 shrink-0 tabular-nums">
               <strong className="font-semibold text-white">
@@ -1567,7 +1586,7 @@ export default function Home() {
 
             <div className="flex-1 h-[2px] bg-white/15 overflow-hidden rounded-full">
               <div
-                className="h-full bg-[#d4a98c] transition-all duration-500 ease-out"
+                className="h-full bg-[#d4a98c] transition-[width] duration-500 ease-out"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -1577,7 +1596,7 @@ export default function Home() {
                 type="button"
                 onClick={handlePrevGallery}
                 aria-label="Previous gallery photo"
-                className="w-9 h-9 rounded-full border border-white/30 bg-white/[0.04] flex items-center justify-center text-white/90 hover:bg-white hover:text-[#173e32] hover:border-white transition-all duration-300 cursor-pointer"
+                className="w-9 h-9 rounded-full border border-white/30 bg-white/[0.04] flex items-center justify-center text-white/90 hover:bg-white hover:text-[#173e32] hover:border-white transition-colors duration-300 cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -1585,7 +1604,7 @@ export default function Home() {
                 type="button"
                 onClick={handleNextGallery}
                 aria-label="Next gallery photo"
-                className="w-9 h-9 rounded-full border border-white/30 bg-white/[0.04] flex items-center justify-center text-white/90 hover:bg-white hover:text-[#173e32] hover:border-white transition-all duration-300 cursor-pointer"
+                className="w-9 h-9 rounded-full border border-white/30 bg-white/[0.04] flex items-center justify-center text-white/90 hover:bg-white hover:text-[#173e32] hover:border-white transition-colors duration-300 cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -1593,49 +1612,51 @@ export default function Home() {
           </div>
         </div>
       </section>
-      {/* Section 11: Split Enquiry Form Card */}
+
+      {/* Section 11: Upgraded Split Enquiry Form Card */}
       <section
         id="enquiry-section"
         className="py-20 md:py-24 px-[4.5%] max-[900px]:px-[5%] scroll-mt-24"
       >
-        <div className="max-w-[1240px] mx-auto rounded-xl overflow-hidden shadow-lg grid grid-cols-1 lg:grid-cols-12">
-          <div className="lg:col-span-5 bg-[#173e32] text-white p-8 sm:p-11 flex flex-col justify-between">
+        <div className="max-w-[1320px] mx-auto rounded-2xl overflow-hidden border border-[#173e32]/12 bg-white shadow-sm grid grid-cols-1 lg:grid-cols-12">
+          {/* LEFT: Balanced Forest Panel + Aerial Directions Card */}
+          <div className="lg:col-span-5 bg-[#173e32] text-[#f8f6ef] p-8 sm:p-10 lg:p-11 flex flex-col justify-between gap-9">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.24em] text-[#b98b70] font-medium mb-3">
+              <p className="text-[10px] uppercase tracking-[0.26em] text-[#d4a98c] font-semibold mb-3">
                 VISIT &amp; ENQUIRIES
               </p>
 
-              <h2 className="font-serif text-3xl sm:text-4xl font-normal leading-[1.12] mb-4">
+              <h2 className="font-serif text-3xl sm:text-4xl font-normal leading-[1.1] mb-3.5">
                 Your Next Getaway Is Closer Than You Think.
               </h2>
 
-              <p className="text-xs sm:text-sm text-white/80 leading-relaxed mb-8">
+              <p className="text-xs sm:text-sm text-white/80 leading-relaxed mb-7">
                 An easy drive from Nellore — come for a day, stay a night or
                 celebrate with everyone you love.
               </p>
 
-              <div className="space-y-5 text-xs">
+              <div className="space-y-4 border-t border-white/12 pt-6 text-xs">
                 <div className="flex items-start gap-3">
-                  <MapPin className="w-4 h-4 text-[#b98b70] shrink-0 mt-0.5" />
+                  <MapPin className="w-4 h-4 text-[#d4a98c] shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-[10px] uppercase tracking-[0.2em] text-white/55 mb-0.5">
+                    <p className="text-[10px] uppercase tracking-[0.2em] text-[#d4a98c] mb-0.5">
                       ADDRESS
                     </p>
                     <p className="text-white/90 leading-relaxed">
-                      SRIPADA RESORTS, Kommarapudi, Nellore, Andhra Pradesh
+                      SRIPADA RESORTS, Kommarapudi, Near Narasimha Konda, Nellore
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Phone className="w-4 h-4 text-[#b98b70] shrink-0 mt-0.5" />
+                  <Phone className="w-4 h-4 text-[#d4a98c] shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-[10px] uppercase tracking-[0.2em] text-white/55 mb-0.5">
+                    <p className="text-[10px] uppercase tracking-[0.2em] text-[#d4a98c] mb-0.5">
                       PHONE &amp; WHATSAPP
                     </p>
                     <a
                       href="tel:+917799910091"
-                      className="text-white/90 hover:text-white transition-colors"
+                      className="text-white/90 hover:text-[#d4a98c] transition-colors duration-200"
                     >
                       +91 77999 10091
                     </a>
@@ -1643,64 +1664,117 @@ export default function Home() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Mail className="w-4 h-4 text-[#b98b70] shrink-0 mt-0.5" />
+                  <Mail className="w-4 h-4 text-[#d4a98c] shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-[10px] uppercase tracking-[0.2em] text-white/55 mb-0.5">
+                    <p className="text-[10px] uppercase tracking-[0.2em] text-[#d4a98c] mb-0.5">
                       EMAIL
                     </p>
                     <a
                       href="mailto:hello@sripadaresorts.com"
-                      className="text-white/90 hover:text-white transition-colors"
+                      className="text-white/90 hover:text-[#d4a98c] transition-colors duration-200"
                     >
                       hello@sripadaresorts.com
                     </a>
                   </div>
                 </div>
+
+                <div className="flex items-start gap-3">
+                  <Clock className="w-4 h-4 text-[#d4a98c] shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-[10px] uppercase tracking-[0.2em] text-[#d4a98c] mb-0.5">
+                      HOURS
+                    </p>
+                    <p className="text-white/85">
+                      Day Outing: 9:30 AM – 6:30 PM · Stay Check-in: 11:00 AM
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
+
+            <a
+              href={MAPS_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="group relative block h-36 sm:h-40 rounded-xl overflow-hidden border border-white/15"
+            >
+              <img
+                src={longShotImg}
+                alt="Greenery around Sripada Resorts in Kommarapudi, Nellore"
+                className="absolute inset-0 h-full w-full object-cover object-center transform-gpu transition-transform duration-700 group-hover:scale-105"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"
+              />
+              <div className="relative z-10 h-full flex items-end justify-between p-4">
+                <div>
+                  <p className="text-[9.5px] uppercase tracking-[0.2em] text-[#e5be9e]">
+                    Google Maps
+                  </p>
+                  <p className="text-xs font-medium text-white">
+                    Get Directions
+                  </p>
+                </div>
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#173e32] transition-colors duration-200 group-hover:bg-[#d4a98c]">
+                  <ArrowUpRight className="w-4 h-4" />
+                </span>
+              </div>
+            </a>
           </div>
 
-          <div className="lg:col-span-7 bg-white p-8 sm:p-11">
-            <h3 className="font-serif text-2xl sm:text-3xl font-normal text-[#173e32] mb-6">
-              Tell Us What You&apos;re Planning
-            </h3>
+          {/* RIGHT: Clean Enquiry Form */}
+          <div className="lg:col-span-7 bg-white p-8 sm:p-10 lg:p-12 flex flex-col justify-center">
+            <div className="mb-7">
+              <p className="text-[10px] uppercase tracking-[0.26em] text-[#b98b70] font-semibold mb-2">
+                QUICK ENQUIRY
+              </p>
+              <h3 className="font-serif text-3xl sm:text-4xl font-normal text-[#173e32] mb-2">
+                Tell Us What You&apos;re Planning
+              </h3>
+              <p className="text-xs sm:text-sm text-[#4c504b]">
+                Share a few details and our team will confirm availability directly.
+              </p>
+            </div>
 
             <form onSubmit={handleEnquirySubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[11px] font-medium text-[#4c504b] mb-1.5">
+                  <label className="block text-[11px] font-medium text-[#173e32] mb-1.5">
                     Full name
                   </label>
                   <input
                     type="text"
                     required
+                    placeholder="Your name"
                     value={enquiryForm.fullName}
                     onChange={(e) =>
                       setEnquiryForm({ ...enquiryForm, fullName: e.target.value })
                     }
-                    className="w-full rounded-md border border-[#173e32]/15 bg-[#faf9f5] px-3.5 py-2.5 text-xs text-[#173e32] focus:border-[#173e32] focus:outline-none"
+                    className="w-full rounded-lg border border-[#173e32]/15 bg-[#faf9f5] px-3.5 py-2.5 text-xs text-[#173e32] placeholder:text-[#8C7A6B]/70 focus:bg-white focus:border-[#173e32] focus:outline-none transition-colors duration-200"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-medium text-[#4c504b] mb-1.5">
+                  <label className="block text-[11px] font-medium text-[#173e32] mb-1.5">
                     Phone number
                   </label>
                   <input
                     type="tel"
                     required
+                    placeholder="+91"
                     value={enquiryForm.phone}
                     onChange={(e) =>
                       setEnquiryForm({ ...enquiryForm, phone: e.target.value })
                     }
-                    className="w-full rounded-md border border-[#173e32]/15 bg-[#faf9f5] px-3.5 py-2.5 text-xs text-[#173e32] focus:border-[#173e32] focus:outline-none"
+                    className="w-full rounded-lg border border-[#173e32]/15 bg-[#faf9f5] px-3.5 py-2.5 text-xs text-[#173e32] placeholder:text-[#8C7A6B]/70 focus:bg-white focus:border-[#173e32] focus:outline-none transition-colors duration-200"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-[11px] font-medium text-[#4c504b] mb-1.5">
+                  <label className="block text-[11px] font-medium text-[#173e32] mb-1.5">
                     Enquiry type
                   </label>
                   <select
@@ -1711,7 +1785,7 @@ export default function Home() {
                         enquiryType: e.target.value,
                       })
                     }
-                    className="w-full rounded-md border border-[#173e32]/15 bg-[#faf9f5] px-3.5 py-2.5 text-xs text-[#173e32] focus:border-[#173e32] focus:outline-none"
+                    className="w-full rounded-lg border border-[#173e32]/15 bg-[#faf9f5] px-3.5 py-2.5 text-xs text-[#173e32] focus:bg-white focus:border-[#173e32] focus:outline-none transition-colors duration-200"
                   >
                     <option value="Day Outing">Day Outing</option>
                     <option value="Stay / Rooms">Stay / Rooms</option>
@@ -1725,7 +1799,7 @@ export default function Home() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-medium text-[#4c504b] mb-1.5">
+                  <label className="block text-[11px] font-medium text-[#173e32] mb-1.5">
                     Preferred date
                   </label>
                   <input
@@ -1737,62 +1811,72 @@ export default function Home() {
                         preferredDate: e.target.value,
                       })
                     }
-                    className="w-full rounded-md border border-[#173e32]/15 bg-[#faf9f5] px-3.5 py-2.5 text-xs text-[#173e32] focus:border-[#173e32] focus:outline-none"
+                    className="w-full rounded-lg border border-[#173e32]/15 bg-[#faf9f5] px-3.5 py-2.5 text-xs text-[#173e32] focus:bg-white focus:border-[#173e32] focus:outline-none transition-colors duration-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-[#173e32] mb-1.5">
+                    Guests
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    placeholder="e.g. 10"
+                    value={enquiryForm.guests}
+                    onChange={(e) =>
+                      setEnquiryForm({ ...enquiryForm, guests: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-[#173e32]/15 bg-[#faf9f5] px-3.5 py-2.5 text-xs text-[#173e32] placeholder:text-[#8C7A6B]/70 focus:bg-white focus:border-[#173e32] focus:outline-none transition-colors duration-200"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-[#4c504b] mb-1.5">
+                <label className="block text-[11px] font-medium text-[#173e32] mb-1.5">
                   Message
                 </label>
                 <textarea
-                  rows={3}
-                  placeholder="Number of guests, timings, anything we should know"
+                  rows={4}
+                  placeholder="Timings, room preferences, event setup or anything else we should know"
                   value={enquiryForm.message}
                   onChange={(e) =>
                     setEnquiryForm({ ...enquiryForm, message: e.target.value })
                   }
-                  className="w-full rounded-md border border-[#173e32]/15 bg-[#faf9f5] px-3.5 py-2.5 text-xs text-[#173e32] focus:border-[#173e32] focus:outline-none resize-none"
+                  className="w-full rounded-lg border border-[#173e32]/15 bg-[#faf9f5] px-3.5 py-2.5 text-xs text-[#173e32] placeholder:text-[#8C7A6B]/70 focus:bg-white focus:border-[#173e32] focus:outline-none resize-none transition-colors duration-200"
                 />
               </div>
 
-              <div>
+              <div className="pt-2 flex flex-wrap items-center gap-3">
                 <button
                   type="submit"
-                  className="rounded-md bg-[#173e32] px-6 py-2.5 text-xs font-medium text-white hover:bg-[#123127] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-sm bg-[#173e32] px-6 py-3 text-xs font-medium text-white hover:bg-[#123127] transition-colors duration-200 cursor-pointer"
                 >
-                  Submit Enquiry
+                  <span>Submit Enquiry</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </button>
+
+                <a
+                  href={buildWhatsAppEnquiryLink()}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-sm border border-[#173e32]/25 bg-white px-5 py-3 text-xs font-medium text-[#173e32] hover:border-[#173e32] transition-colors duration-200"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 text-[#b98b70]" />
+                  <span>Send via WhatsApp</span>
+                </a>
               </div>
 
               {enquirySubmitted && (
-                <p className="rounded-md bg-[#f3efe6] px-3.5 py-2 text-xs text-[#173e32]">
-                  Thank you — your enquiry has been noted for our SRIPADA team.
-                </p>
+                <div className="flex items-center gap-2.5 rounded-lg bg-[#f3efe6] px-4 py-3 text-xs text-[#173e32]">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>
+                    Thank you, {enquiryForm.fullName} — your enquiry has been
+                    noted for our SRIPADA team.
+                  </span>
+                </div>
               )}
             </form>
-
-            <div className="relative mt-6 h-24 w-full rounded-lg overflow-hidden flex items-center px-4">
-              <img
-                src={longShotImg}
-                alt="Greenery around Sripada Resorts in Kommarapudi, Nellore"
-                className="absolute inset-0 h-full w-full object-cover object-center"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-[#173e32]/35"
-              />
-              <a
-                href="https://www.google.com/maps/search/?api=1&query=Kommarapudi+Nellore+Andhra+Pradesh"
-                target="_blank"
-                rel="noreferrer"
-                className="relative z-10 inline-flex items-center gap-2 rounded-md bg-white px-4 py-2 text-xs font-medium text-[#173e32] shadow-xs hover:bg-[#f8f6ef] transition-colors"
-              >
-                <MapPin className="w-3.5 h-3.5 text-[#173e32]" />
-                <span>Get Directions</span>
-              </a>
-            </div>
           </div>
         </div>
       </section>
@@ -1824,7 +1908,7 @@ export default function Home() {
               <div className="flex items-center gap-2.5">
                 <a
                   href="tel:+917799910091"
-                  className="inline-flex items-center gap-1.5 rounded-sm bg-[#173e32] px-4 py-2 text-xs font-medium text-white hover:bg-[#123127] transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-sm bg-[#173e32] px-4 py-2 text-xs font-medium text-white hover:bg-[#123127] transition-colors duration-200"
                 >
                   <Phone className="w-3.5 h-3.5" />
                   <span>Call us</span>
@@ -1833,7 +1917,7 @@ export default function Home() {
                   href="https://wa.me/917799910091"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-sm border border-[#173e32]/25 px-3.5 py-2 text-xs font-medium text-[#173e32] hover:bg-[#f8f6ef] transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-sm border border-[#173e32]/25 px-3.5 py-2 text-xs font-medium text-[#173e32] hover:bg-[#f8f6ef] transition-colors duration-200"
                 >
                   <MessageCircle className="w-3.5 h-3.5" />
                   <span>WhatsApp</span>
@@ -1866,7 +1950,7 @@ export default function Home() {
                     </span>
 
                     <span
-                      className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                      className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors duration-200 ${
                         isOpen
                           ? 'bg-[#173e32] text-white'
                           : 'bg-[#f5f1e8] text-[#173e32]'
@@ -1893,7 +1977,7 @@ export default function Home() {
       </section>
 
       {/* Section 13: Bottom CTA Band */}
-      <section className="relative w-full overflow-hidden flex items-center justify-center text-center px-6 py-24 md:py-32">
+      <section className="relative w-full min-h-[380px] md:min-h-[430px] overflow-hidden flex items-center justify-center text-center px-6 py-16 md:py-20">
         <img
           src={birthdayImg}
           alt="Celebration gathering at Sripada Resorts"
@@ -1908,7 +1992,7 @@ export default function Home() {
             Moment Memorable.
           </h2>
 
-          <p className="text-xs sm:text-sm text-white/85 font-light max-w-md mx-auto leading-relaxed mb-8">
+          <p className="text-sm sm:text-[15px] text-white/85 font-light max-w-md mx-auto leading-relaxed mb-7">
             Whether you&apos;re planning a getaway, a family celebration or a
             day out with friends, SRIPADA welcomes you with open arms.
           </p>
@@ -1916,14 +2000,14 @@ export default function Home() {
           <div className="flex flex-wrap items-center justify-center gap-3.5">
             <a
               href="#enquiry-section"
-              className="inline-flex items-center justify-center rounded-sm bg-white px-6 py-2.5 text-xs font-medium text-[#173e32] hover:bg-[#f8f6ef] transition-colors"
+              className="inline-flex items-center justify-center rounded-sm bg-white px-7 py-3 text-xs sm:text-sm font-medium text-[#173e32] hover:bg-[#f8f6ef] transition-colors duration-200"
             >
               Book Now
             </a>
 
             <a
               href="tel:+917799910091"
-              className="inline-flex items-center justify-center rounded-sm border border-white/70 px-6 py-2.5 text-xs font-medium text-white hover:bg-white/10 transition-colors"
+              className="inline-flex items-center justify-center rounded-sm border border-white/75 px-6 py-3 text-xs sm:text-sm font-medium text-white hover:bg-white/10 transition-colors duration-200"
             >
               Call Us
             </a>

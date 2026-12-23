@@ -43,8 +43,8 @@ const DAY_TIMELINE = [
     time: '01:00 PM',
     title: 'Lunch at the Restaurant',
     description:
-      'Recharge over freshly prepared vegetarian and non-vegetarian dishes ordered directly from our restaurant menu (billed separately).',
-    tag: 'À la carte',
+      'Recharge over freshly prepared vegetarian and non-vegetarian dishes at our restaurant—includes ₹300 dining bonus per adult pass and ₹200 per child pass (any excess is billed separately).',
+    tag: 'Bonus credit',
     image: lawnGamesImg,
   },
   {
@@ -123,14 +123,14 @@ const FAQS = [
       'Day outings run from 9:30 AM to 6:30 PM so your group can enjoy the lawns, pool and evening snacks without booking an overnight stay.',
   },
   {
-    question: 'What is included in the day outing pass?',
+    question: 'What is included in the day outing pass and restaurant bonus?',
     answer:
-      'Your pass includes a welcome drink, evening snacks (menu rotates), and access to the pool, indoor/outdoor games and kids zone. Veg and non-veg lunch are ordered separately at the restaurant.',
+      'Your pass includes a welcome drink, evening snacks, and access to the pool, indoor/outdoor games and kids zone. Adult passes (₹1,000) include a ₹300 restaurant bonus and child passes (₹700, 6–11 yrs) include a ₹200 bonus to spend on anything at the restaurant; if your bill exceeds the bonus, you simply pay the extra amount.',
   },
   {
-    question: 'What is the pricing for adults, children and groups?',
+    question: 'What is the pricing for adults, young kids, children and groups?',
     answer:
-      'Single adult (12+ yrs): ₹1,000. Single child (6–11 yrs): ₹700. Group of 4 bundle: ₹3,000 total. College, school and large group outings receive custom quotes.',
+      'Ages 0–6: Free entry. Single adult (12+ yrs): ₹1,000 (includes ₹300 restaurant bonus; every 4 adults unlock the ₹3,000 bundle). Single child (6–11 yrs): ₹700 (includes ₹200 restaurant bonus). School, college and large group outings receive custom quotes directly from management.',
   },
   {
     question: 'Is advance booking required?',
@@ -152,16 +152,32 @@ const FAQS = [
 export default function Experiences() {
   const [activeStep, setActiveStep] = useState(0);
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
+  const [visitDate, setVisitDate] = useState('');
   const [adults, setAdults] = useState(4);
   const [children, setChildren] = useState(0);
+  const [freeKids, setFreeKids] = useState(0);
+  const [whatsappMode, setWhatsappMode] = useState('booking'); // 'booking' | 'enquiry'
 
-  // Apply ₹3,000 bundle for every 4 adults automatically
+  // Apply ₹3,000 bundle for every 4 adults automatically; children remain ₹700 each; ages 0–6 free
   const bundlesOf4 = Math.floor(adults / 4);
   const remainingAdults = adults % 4;
   const estimatedTotal =
     bundlesOf4 * 3000 + remainingAdults * 1000 + children * 700;
 
-  const whatsappEstimateMsg = `Hi SRIPADA Resorts, I'd like to book a Day Outing (9:30 AM – 6:30 PM) for ${adults} adult(s) and ${children} child(ren). Estimated pass total: ₹${estimatedTotal.toLocaleString('en-IN')}.`;
+  const adultBonusTotal = adults * 300;
+  const childBonusTotal = children * 200;
+  const totalDiningBonus = adultBonusTotal + childBonusTotal;
+
+  const whatsappEstimateMsg =
+    whatsappMode === 'enquiry'
+      ? `Hi SRIPADA Resorts, I have an enquiry about Day Outing (9:30 AM – 6:30 PM)${
+          visitDate ? ` for ${visitDate}` : ''
+        } (${adults} adult(s), ${children} child(ren) 6–11 yrs, ${freeKids} age 0–6). Could you share availability & custom group/school/college details?`
+      : `Hi SRIPADA Resorts, I'd like to book a Day Outing (9:30 AM – 6:30 PM)${
+          visitDate ? ` on ${visitDate}` : ''
+        } for ${adults} adult(s), ${children} child(ren) (6–11 yrs)${
+          freeKids > 0 ? `, and ${freeKids} kid(s) aged 0–6 (free)` : ''
+        }. Estimated pass total: ₹${estimatedTotal.toLocaleString('en-IN')} (includes ₹${totalDiningBonus.toLocaleString('en-IN')} restaurant bonus).`;
 
   const currentTimeline = DAY_TIMELINE[activeStep];
 
@@ -198,7 +214,7 @@ export default function Experiences() {
             Day Outing At SRIPADA
           </h1>
           <p className="text-sm sm:text-[15px] text-white/90 max-w-xl font-light mb-7">
-            A full day of pool time, lawn games, welcome refreshments and evening snacks—no overnight stay required.
+            A full day of pool time, lawn games, welcome refreshments and evening snacks—with restaurant dining bonus included.
           </p>
 
           <div className="flex flex-wrap items-center gap-3.5">
@@ -363,104 +379,171 @@ export default function Experiences() {
         id="estimate-pass"
         className="bg-[#173e32] text-[#f8f6ef] py-16 md:py-20 px-[4.5%] max-[900px]:px-[5%] scroll-mt-24"
       >
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-5">
-            <p className="text-[10px] uppercase tracking-[0.26em] text-[#d4a98c] font-semibold mb-2">
-              PASS ESTIMATOR
-            </p>
-            <h2 className="font-serif text-3xl sm:text-4xl font-normal mb-3">
-              Plan Your Group Total
-            </h2>
-            <p className="text-xs sm:text-sm text-white/80 leading-relaxed mb-5">
-              Single adult <strong className="text-white">₹1,000</strong> · Child (6–11 yrs){' '}
-              <strong className="text-white">₹700</strong>. Groups of 4 automatically unlock the{' '}
-              <strong className="text-[#e5be9e]">₹3,000 bundle</strong>.
-            </p>
-            <div className="flex items-center gap-2 text-xs text-white/70">
-              <Utensils className="w-3.5 h-3.5 text-[#d4a98c]" />
-              <span>Welcome drink &amp; snacks included · Lunch ordered separately</span>
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          {/* Left: Rates & Rules Ledger */}
+          <div className="lg:col-span-5 space-y-5">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.26em] text-[#d4a98c] font-semibold mb-2">
+                PASS ESTIMATOR
+              </p>
+              <h2 className="font-serif text-3xl sm:text-4xl font-normal mb-2">
+                Plan Your Group Total
+              </h2>
+              <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
+                Welcome drink &amp; snacks included. Restaurant bonus applies to food ordered on site; any excess is billed extra.
+              </p>
             </div>
+
+            <dl className="divide-y divide-white/12 border-y border-white/12 text-xs">
+              <div className="py-2.5 flex items-baseline justify-between gap-4">
+                <dt className="text-white/85">Adults (12+ yrs) · 4 for ₹3,000</dt>
+                <dd className="font-medium text-[#e5be9e] shrink-0">₹1,000 · ₹300 bonus</dd>
+              </div>
+              <div className="py-2.5 flex items-baseline justify-between gap-4">
+                <dt className="text-white/85">Children (6–11 yrs)</dt>
+                <dd className="font-medium text-[#e5be9e] shrink-0">₹700 · ₹200 bonus</dd>
+              </div>
+              <div className="py-2.5 flex items-baseline justify-between gap-4">
+                <dt className="text-white/85">Ages 0–6</dt>
+                <dd className="font-medium text-white shrink-0">Free</dd>
+              </div>
+            </dl>
+
+            <p className="text-[11px] text-white/65 leading-relaxed">
+              School &amp; college outings: custom quote from management.
+            </p>
           </div>
 
-          <div className="lg:col-span-7 rounded-2xl bg-white/8 border border-white/15 backdrop-blur-md p-6 sm:p-8">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pb-6 border-b border-white/15">
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[#d4a98c] mb-2">
-                  Adults (12+ yrs)
-                </p>
-                <div className="flex items-center justify-between rounded-md bg-white/10 px-3 py-2">
-                  <button
-                    type="button"
-                    onClick={() => setAdults((a) => Math.max(1, a - 1))}
-                    aria-label="Decrease adults"
-                    className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center hover:bg-white/25 cursor-pointer"
-                  >
-                    <Minus className="w-3.5 h-3.5" />
-                  </button>
-                  <span className="font-serif text-2xl tabular-nums">{adults}</span>
-                  <button
-                    type="button"
-                    onClick={() => setAdults((a) => Math.min(50, a + 1))}
-                    aria-label="Increase adults"
-                    className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center hover:bg-white/25 cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[#d4a98c] mb-2">
-                  Children (6–11 yrs)
-                </p>
-                <div className="flex items-center justify-between rounded-md bg-white/10 px-3 py-2">
-                  <button
-                    type="button"
-                    onClick={() => setChildren((c) => Math.max(0, c - 1))}
-                    aria-label="Decrease children"
-                    className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center hover:bg-white/25 cursor-pointer"
-                  >
-                    <Minus className="w-3.5 h-3.5" />
-                  </button>
-                  <span className="font-serif text-2xl tabular-nums">{children}</span>
-                  <button
-                    type="button"
-                    onClick={() => setChildren((c) => Math.min(50, c + 1))}
-                    aria-label="Increase children"
-                    className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center hover:bg-white/25 cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
+          {/* Right: Calculator Card */}
+          <div className="lg:col-span-7 rounded-2xl bg-white/8 border border-white/15 backdrop-blur-md p-6 sm:p-8 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-white/15">
+              <label
+                htmlFor="day-outing-date"
+                className="text-[10px] uppercase tracking-[0.2em] text-[#d4a98c]"
+              >
+                Preferred Date
+              </label>
+              <input
+                id="day-outing-date"
+                type="date"
+                value={visitDate}
+                onChange={(e) => setVisitDate(e.target.value)}
+                className="w-full sm:w-56 rounded-md border border-white/15 bg-white/10 px-3.5 py-2 text-xs text-white [color-scheme:dark] focus:border-[#d4a98c] focus:outline-none"
+              />
             </div>
 
-            <div className="pt-6 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {[
+                {
+                  label: 'Adults (12+)',
+                  value: adults,
+                  min: 1,
+                  onDec: () => setAdults((a) => Math.max(1, a - 1)),
+                  onInc: () => setAdults((a) => Math.min(50, a + 1)),
+                },
+                {
+                  label: 'Kids (6–11)',
+                  value: children,
+                  min: 0,
+                  onDec: () => setChildren((c) => Math.max(0, c - 1)),
+                  onInc: () => setChildren((c) => Math.min(50, c + 1)),
+                },
+                {
+                  label: 'Ages 0–6 (Free)',
+                  value: freeKids,
+                  min: 0,
+                  onDec: () => setFreeKids((k) => Math.max(0, k - 1)),
+                  onInc: () => setFreeKids((k) => Math.min(50, k + 1)),
+                },
+              ].map(({ label, value, min, onDec, onInc }) => (
+                <div key={label} className="rounded-xl bg-white/6 border border-white/10 p-3.5">
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-[#d4a98c] mb-2.5">
+                    {label}
+                  </p>
+                  <div className="flex items-center justify-between">
+                    <button
+                      type="button"
+                      onClick={onDec}
+                      disabled={value <= min}
+                      aria-label={`Decrease ${label}`}
+                      className="w-8 h-8 rounded-full bg-white/12 flex items-center justify-center hover:bg-white/22 disabled:opacity-35 transition-colors cursor-pointer"
+                    >
+                      <Minus className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="font-serif text-2xl tabular-nums">{value}</span>
+                    <button
+                      type="button"
+                      onClick={onInc}
+                      aria-label={`Increase ${label}`}
+                      className="w-8 h-8 rounded-full bg-white/12 flex items-center justify-center hover:bg-white/22 transition-colors cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="pt-5 border-t border-white/15 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-white/65 mb-1">
-                  Estimated Pass Total
+                <p className="text-[10px] uppercase tracking-[0.2em] text-white/60 mb-1">
+                  Estimated Total
                 </p>
-                <p className="font-serif text-4xl text-white tabular-nums">
+                <p className="font-serif text-4xl text-white tabular-nums leading-none">
                   ₹{estimatedTotal.toLocaleString('en-IN')}
                 </p>
-                {bundlesOf4 > 0 && (
-                  <p className="text-[11px] text-[#e5be9e] mt-1">
-                    Includes {bundlesOf4} Group-of-4 bundle{bundlesOf4 > 1 ? 's' : ''} (saving ₹{(bundlesOf4 * 1000).toLocaleString('en-IN')})
-                  </p>
-                )}
+                <p className="text-[11px] text-[#e5be9e] mt-2">
+                  ₹{totalDiningBonus.toLocaleString('en-IN')} dining bonus
+                  {bundlesOf4 > 0
+                    ? ` · ${bundlesOf4}× 4-adult bundle (saves ₹${(bundlesOf4 * 1000).toLocaleString('en-IN')})`
+                    : ''}
+                </p>
               </div>
 
-              <a
-                href={`https://wa.me/917799910091?text=${encodeURIComponent(
-                  whatsappEstimateMsg
-                )}`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-sm bg-[#f8f6ef] px-6 py-3 text-xs font-semibold text-[#173e32] hover:bg-white transition-colors"
-              >
-                <MessageCircle className="w-4 h-4" />
-                <span>Send On WhatsApp</span>
-              </a>
+              <div className="flex flex-col sm:items-end gap-2.5 shrink-0">
+                <div
+                  role="group"
+                  aria-label="WhatsApp message type"
+                  className="inline-flex rounded-md border border-white/15 bg-white/8 p-0.5"
+                >
+                  {[
+                    { id: 'booking', label: 'Book on WhatsApp' },
+                    { id: 'enquiry', label: 'Enquire First' },
+                  ].map((opt) => {
+                    const active = whatsappMode === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setWhatsappMode(opt.id)}
+                        className={`rounded-sm px-3 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-[#d4a98c] text-[#173e32]'
+                            : 'text-white/75 hover:text-white'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <a
+                  href={`https://wa.me/917799910091?text=${encodeURIComponent(
+                    whatsappEstimateMsg
+                  )}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-sm bg-[#f8f6ef] px-6 py-3 text-xs font-semibold text-[#173e32] hover:bg-white transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>
+                    {whatsappMode === 'enquiry'
+                      ? 'Send Enquiry on WhatsApp'
+                      : 'Request Booking on WhatsApp'}
+                  </span>
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -477,7 +560,7 @@ export default function Experiences() {
               Frequently Asked Questions
             </h2>
             <p className="text-sm text-[#4c504b] leading-relaxed mb-6 max-w-xs">
-              Planning a school, college, or large family outing? Our team can share custom per-head pricing.
+              Planning a school, college, or large family outing? Speak with management for a custom quote and pricing details.
             </p>
             <Link
               to="/contact"

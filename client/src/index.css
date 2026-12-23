@@ -46,3 +46,14 @@ body {
     }
   }
 }
+html,
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a,
+button {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
